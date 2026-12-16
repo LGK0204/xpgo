@@ -1,0 +1,91 @@
+# Build output
+build/
+tools/ps_media_replay/*.mp4
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local agent and design tooling
+.agents/
+.mission/
+.stitch/
+skills-lock.json
+
+# Private development build bridge deployment and publishing tools
+tools/dev_bridge/
+
+# macOS
+.DS_Store
+
+# Switch output
+*.nro
+*.elf
+*.bin
+*.nsp
+*.npdm
+nacp.tmp
+
+# romfs build outputs (compiled shaders and generated data)
+romfs/*
+!romfs/i18n/
+
+# Secrets
+token.json
+config.json
+auth.json
+credentials.json
+*.token.json
+xcloud_library_cache.json
+xbox_console_cache.json
+xbox_ice_preferences.json
+ps_console_cache.json
+ps_route_preferences.json
+ps_route_preferences.json.tmp
+ps_credentials.json
+ps_token.json
+ps_registration.json
+psn_*.json
+
+# Logs
+debug.log
+*.log
+*.jsonl
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local emulator and test data
+ryujinx-data/
+simulator-data/
+
+# CMake generated
+cmake-build-*/
+
+# Desktop binary
+build/pc/
+
+# Third-party dependencies (clone separately, see README)
+# Legacy libpeer local changes are tracked as a reproducible patch in
+# tools/libpeer_legacy/ because lib/libpeer is an embedded git checkout.
+lib/borealis/
+lib/libpeer/
+github_repos/*
+
+# Generated Switch dependency staging
+lib/temp_switch_portlibs/
+lib/switch/include/chiaki/
+lib/switch/include/curl/curl/
+lib/switch/include/src/
+lib/switch/libchiaki.a
+lib/switch/libgf_complete.a
+lib/switch/libjerasure.a
+lib/switch/libprotobuf-nanopb.a
+
+# xpgo: keep checked-in source art assets tracked
+!romfs/img/
+!romfs/shaders/
