@@ -18,7 +18,7 @@ def read(path: str) -> str:
 
 def main() -> None:
     main_entry = read("src/main.cpp")
-    create_window = main_entry.find('brls::Application::createWindow("LunarNX")')
+    create_window = main_entry.find('brls::Application::createWindow("xpgo")')
     set_dark_theme = main_entry.find("setThemeVariant(brls::ThemeVariant::DARK)")
     require(create_window >= 0, "main must create the Borealis window")
     require(set_dark_theme > create_window,
@@ -44,23 +44,23 @@ def main() -> None:
     switch_makefile = read("Makefile.switch")
 
     require("installLunarTheme" in main_entry,
-            "application startup must install the shared LunarNX theme")
+            "application startup must install the shared xpgo theme")
     require("struct UiPalette" in style_header and
             "Theme::getDarkTheme" in style_source and
             "Theme::getLightTheme" in style_source,
             "shared UI style must support Borealis light and dark themes")
     for color in (
-        "nvgRGB(27, 30, 35)", "nvgRGB(35, 39, 46)",
-        "nvgRGB(38, 43, 50)", "nvgRGB(0, 217, 195)",
-        "nvgRGB(72, 246, 223)", "nvgRGB(154, 163, 173)",
-        "nvgRGB(58, 65, 75)",
+        "nvgRGB(7, 9, 15)", "nvgRGB(13, 20, 35)",
+        "nvgRGBA(255, 255, 255, 20)", "nvgRGB(100, 210, 255)",
+        "nvgRGB(10, 132, 255)", "nvgRGB(245, 245, 247)",
+        "nvgRGBA(255, 255, 255, 52)",
     ):
         require(color in style_source, f"approved UI token missing: {color}")
     require("makeFlatSection" in style_header and "addFlatRow" in style_header,
             "flat sections and divider rows must be reusable")
     require("class SidebarButton" in style_source and
-            "nvgRect(vg, x, y + 8, 4, height - 16)" in style_source,
-            "active sidebar items need the approved four-pixel accent bar")
+            "setBackgroundColor(active ? p.accent_soft" in style_source,
+            "active sidebar items need the translucent glass selection pill")
     require("enum class UiIcon" in style_header and
             "UiIcon::Console" in main_source and "UiIcon::Cloud" in ps_source,
             "sidebar navigation must use local vector icons")
@@ -131,13 +131,13 @@ def main() -> None:
             "stream startup page must share the LunarNX palette")
     require("loading_card_" in loading_source and
             "loading_card_->setBorderThickness(1)" in loading_source and
-            "loading_card_->setCornerRadius(8)" in loading_source,
-            "loading state must use the centered outlined status card from Stitch")
+            "loading_card_->setCornerRadius(22)" in loading_source,
+            "loading state must use the rounded glass status card")
     require("class PsConnectActivity" in ps_source and
             "root->setBackgroundColor" in ps_source,
             "PlayStation connection state must share the themed transient surface")
     require('#include "ui_style.h"' in stream_overlay + perf_overlay,
-            "stream overlays must share the LunarNX palette")
+            "stream overlays must share the xpgo palette")
     require("root->registerAction" in stream_view and
             "this->registerAction" not in stream_view,
             "stream actions must be registered on the available root view")

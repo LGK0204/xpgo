@@ -23,8 +23,8 @@ require('CHIAKI_RECV_OPT=${CHIAKI_RECV_OPT:-1}' in BUILD,
         "normal Switch SDK builds must default to the optimized path")
 require("-DLUNARNX_CHIAKI_RECV_OPT=$CHIAKI_RECV_OPT" in BUILD,
         "Switch SDK build must forward the selected mode to Chiaki")
-require("build_variant 0 LunarNX-chiaki-recv-control.nro" in AB_BUILD and
-        "build_variant 1 LunarNX-chiaki-recv-optimized.nro" in AB_BUILD,
+require("build_variant 0 xpgo-chiaki-recv-control.nro" in AB_BUILD and
+        "build_variant 1 xpgo-chiaki-recv-optimized.nro" in AB_BUILD,
         "A/B builder must emit both clearly named variants")
 
 print("Chiaki Switch receive allocation A/B test passed")

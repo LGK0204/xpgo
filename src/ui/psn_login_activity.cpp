@@ -21,7 +21,7 @@ PsnLoginActivity::~PsnLoginActivity() {
 brls::View* PsnLoginActivity::createContentView() {
     const auto& p = uiPalette();
     auto* scroll = new brls::ScrollingFrame();
-    scroll->setBackgroundColor(p.background);
+    scroll->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setScrollingBehavior(brls::ScrollingBehavior::CENTERED);
     scroll->registerAction(brls::getStr("lunarnx/common/cancel"),
         brls::ControllerButton::BUTTON_B,

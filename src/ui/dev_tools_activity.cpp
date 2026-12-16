@@ -44,7 +44,7 @@ DevToolsActivity::~DevToolsActivity() {
 brls::View* DevToolsActivity::createContentView() {
     const auto& p = uiPalette();
     auto* scroll = new brls::ScrollingFrame();
-    scroll->setBackgroundColor(p.background);
+    scroll->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setScrollingBehavior(brls::ScrollingBehavior::CENTERED);
     scroll->registerAction(brls::getStr("lunarnx/common/back"),
         brls::ControllerButton::BUTTON_B, [](brls::View*) -> bool {
@@ -54,7 +54,7 @@ brls::View* DevToolsActivity::createContentView() {
 
     auto* root = new brls::Box(brls::Axis::COLUMN);
     root->setPadding(18, 52, 32, 52);
-    root->setBackgroundColor(p.background);
+    root->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
 
     auto* header = new brls::Box(brls::Axis::ROW);
     header->setHeight(64);

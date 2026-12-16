@@ -54,9 +54,9 @@ add_custom_command(TARGET LunarNX_Minimal POST_BUILD
         ${CMAKE_BINARY_DIR}/nacp.tmp
     COMMAND ${DEVKITPRO}/tools/bin/elf2nro
         $<TARGET_FILE:LunarNX_Minimal>
-        ${CMAKE_BINARY_DIR}/LunarNX.nro
+        ${CMAKE_BINARY_DIR}/xpgo.nro
         --nacp=${CMAKE_BINARY_DIR}/nacp.tmp
-    COMMENT "Creating LunarNX.nro ..."
+    COMMENT "Creating xpgo.nro ..."
 )
 
 message(STATUS "Switch minimal build configured")

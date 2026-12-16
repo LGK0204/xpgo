@@ -29,6 +29,9 @@ tools/dev_bridge/
 *.npdm
 nacp.tmp
 
+# Delivery staging (NRO and logo copies; not source)
+dist/
+
 # romfs build outputs (compiled shaders and generated data)
 romfs/*
 !romfs/i18n/

@@ -10,6 +10,7 @@
 #include "../common.h"
 #include "../diagnostics.h"
 
+#include <chrono>
 #include <cstdio>
 #include <functional>
 #include <string>
@@ -21,90 +22,114 @@ brls::Button* makePlatformTile(const std::string& title,
                                const std::string& detail,
                                const std::string& account_state,
                                const std::string& logo_resource,
+                               bool signed_in,
+                               NVGcolor tint,
                                const std::function<void()>& open) {
     const auto& p = uiPalette();
     auto* tile = new brls::Button();
     tile->setStyle(&brls::BUTTONSTYLE_BORDERLESS);
-    tile->setWidth(500);
-    tile->setHeight(220);
-    tile->setPadding(24, 28, 24, 28);
-    tile->setBackgroundColor(p.card);
+    tile->setAxis(brls::Axis::COLUMN);
+    tile->setWidth(560);
+    tile->setHeight(360);
+    tile->setPadding(24, 28, 22, 28);
+    tile->setCornerRadius(28);
+    tile->setHighlightCornerRadius(32);
+    tile->setHighlightPadding(4);
+    tile->setBackgroundColor(nvgRGBA(
+        static_cast<unsigned char>(tint.r * 255.0f),
+        static_cast<unsigned char>(tint.g * 255.0f),
+        static_cast<unsigned char>(tint.b * 255.0f),
+        32));
     tile->setBorderThickness(1);
     tile->setBorderColor(p.border);
-    tile->setCornerRadius(8);
-    tile->setHighlightCornerRadius(10);
-    tile->setAxis(brls::Axis::ROW);
-    tile->setAlignItems(brls::AlignItems::CENTER);
+    tile->setShadowType(brls::ShadowType::GENERIC);
+    tile->setShadowVisibility(true);
+
+    auto* top = new brls::Box(brls::Axis::ROW);
+    top->setGrow(1.0f);
+    top->setAlignItems(brls::AlignItems::CENTER);
 
     auto* logo_surface = new brls::Box(brls::Axis::COLUMN);
-    logo_surface->setWidth(150);
-    logo_surface->setHeight(150);
+    logo_surface->setWidth(160);
+    logo_surface->setHeight(160);
     logo_surface->setAlignItems(brls::AlignItems::CENTER);
     logo_surface->setJustifyContent(brls::JustifyContent::CENTER);
-    logo_surface->setBackgroundColor(p.surface_alt);
-    logo_surface->setCornerRadius(8);
+    logo_surface->setBackgroundColor(nvgRGB(250, 250, 252));
+    logo_surface->setBorderThickness(1);
+    logo_surface->setBorderColor(nvgRGBA(
+        static_cast<unsigned char>(tint.r * 255.0f),
+        static_cast<unsigned char>(tint.g * 255.0f),
+        static_cast<unsigned char>(tint.b * 255.0f),
+        105));
+    logo_surface->setCornerRadius(36);
     auto* logo = new brls::Image();
-    logo->setWidth(82);
-    logo->setHeight(82);
+    logo->setWidth(104);
+    logo->setHeight(104);
     logo->setScalingType(brls::ImageScalingType::FIT);
     logo->setImageFromRes(logo_resource);
     logo_surface->addView(logo);
-    tile->addView(logo_surface);
+    top->addView(logo_surface);
 
     auto* copy = new brls::Box(brls::Axis::COLUMN);
     copy->setGrow(1.0f);
-    copy->setPadding(12, 0, 12, 26);
+    copy->setPadding(6, 0, 6, 22);
     auto* label = new brls::Label();
     label->setText(title);
-    label->setFontSize(28);
+    label->setFontSize(38);
     label->setTextColor(p.text);
-    label->setHeight(42);
+    label->setHeight(52);
+    label->setSingleLine(true);
     copy->addView(label);
-    auto* description = makeMutedLabel(detail, 14);
-    description->setHeight(48);
+    auto* description = makeMutedLabel(detail, 15);
+    description->setHeight(56);
     description->setIsWrapping(true);
     copy->addView(description);
+    top->addView(copy);
+    tile->addView(top);
+
+    auto* bottom = new brls::Box(brls::Axis::ROW);
+    bottom->setHeight(40);
+    bottom->setAlignItems(brls::AlignItems::CENTER);
+    bottom->setJustifyContent(brls::JustifyContent::SPACE_BETWEEN);
+    bottom->setMarginTop(14);
+
+    auto* status_pill = new brls::Box(brls::Axis::ROW);
+    status_pill->setHeight(32);
+    status_pill->setAlignItems(brls::AlignItems::CENTER);
+    status_pill->setPadding(0, 12, 0, 12);
+    status_pill->setBackgroundColor(p.card_muted);
+    status_pill->setCornerRadius(16);
+    auto* status_dot = new brls::Box();
+    status_dot->setWidth(8);
+    status_dot->setHeight(8);
+    status_dot->setCornerRadius(4);
+    status_dot->setBackgroundColor(signed_in ? p.success : p.text_muted);
+    status_pill->addView(status_dot);
     auto* state = new brls::Label();
     state->setText(account_state);
-    state->setFontSize(13);
-    state->setTextColor(p.accent);
-    state->setHeight(28);
-    copy->addView(state);
-    tile->addView(copy);
-    tile->registerClickAction([open](brls::View*) -> bool {
-        open();
-        return true;
-    });
-    return tile;
-}
+    state->setFontSize(12);
+    state->setTextColor(signed_in ? p.text_muted : p.text_muted);
+    state->setMarginLeft(8);
+    state->setSingleLine(true);
+    status_pill->addView(state);
+    bottom->addView(status_pill);
 
-brls::Button* makeUtilityTile(const std::string& title,
-                              const std::string& detail,
-                              const std::function<void()>& open) {
-    const auto& p = uiPalette();
-    auto* tile = new brls::Button();
-    tile->setStyle(&brls::BUTTONSTYLE_BORDERLESS);
-    tile->setWidth(1024);
-    tile->setHeight(72);
-    tile->setPadding(10, 22, 10, 22);
-    tile->setBackgroundColor(p.surface_alt);
-    tile->setBorderThickness(1);
-    tile->setBorderColor(p.border);
-    tile->setCornerRadius(8);
-    tile->setHighlightCornerRadius(10);
-    tile->setAxis(brls::Axis::ROW);
-    tile->setAlignItems(brls::AlignItems::CENTER);
+    auto* open_pill = new brls::Box(brls::Axis::ROW);
+    open_pill->setHeight(32);
+    open_pill->setAlignItems(brls::AlignItems::CENTER);
+    open_pill->setPadding(0, 13, 0, 13);
+    open_pill->setBackgroundColor(p.card);
+    open_pill->setBorderThickness(1);
+    open_pill->setBorderColor(p.border);
+    open_pill->setCornerRadius(16);
+    auto* open_label = new brls::Label();
+    open_label->setText(brls::getStr("lunarnx/platform/open") + "  ›");
+    open_label->setFontSize(13);
+    open_label->setTextColor(p.text);
+    open_pill->addView(open_label);
+    bottom->addView(open_pill);
 
-    auto* label = new brls::Label();
-    label->setText(title);
-    label->setFontSize(18);
-    label->setTextColor(p.text);
-    label->setWidth(240);
-    tile->addView(label);
-    auto* description = makeMutedLabel(detail, 13);
-    description->setGrow(1.0f);
-    description->setSingleLine(true);
-    tile->addView(description);
+    tile->addView(bottom);
     tile->registerClickAction([open](brls::View*) -> bool {
         open();
         return true;
@@ -128,8 +153,8 @@ brls::View* PlatformActivity::createContentView() {
     const auto& p = uiPalette();
 
     auto* workspace = new brls::Box(brls::Axis::COLUMN);
-    workspace->setBackgroundColor(p.background);
-    workspace->setPadding(28, 48, 24, 48);
+    workspace->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
+    workspace->setPadding(24, 48, 20, 48);
     workspace->registerAction(brls::getStr("lunarnx/common/settings"),
         brls::ControllerButton::BUTTON_X, [](brls::View*) -> bool {
         brls::Application::pushActivity(
@@ -147,50 +172,79 @@ brls::View* PlatformActivity::createContentView() {
 
     auto* content = new brls::Box(brls::Axis::COLUMN);
     content->setGrow(1.0f);
-    content->setAlignItems(brls::AlignItems::CENTER);
-    content->setJustifyContent(brls::JustifyContent::CENTER);
-    content->addView(makePageHeading(
-        brls::getStr("lunarnx/platform/subtitle")));
+    content->setAlignItems(brls::AlignItems::STRETCH);
+
+    auto* top_bar = new brls::Box(brls::Axis::ROW);
+    top_bar->setHeight(52);
+    top_bar->setAlignItems(brls::AlignItems::CENTER);
+    top_bar->setJustifyContent(brls::JustifyContent::SPACE_BETWEEN);
+
+    auto* brand = makeBrandWordmark(30);
+    brand->setGrow(1.0f);
+    top_bar->addView(brand);
+
+    auto* version_pill = new brls::Box(brls::Axis::ROW);
+    version_pill->setHeight(30);
+    version_pill->setPadding(0, 12, 0, 12);
+    version_pill->setAlignItems(brls::AlignItems::CENTER);
+    version_pill->setBackgroundColor(p.card);
+    version_pill->setCornerRadius(15);
+    auto* version_label = new brls::Label();
+    version_label->setText(std::string("v") + LUNARNX_VERSION);
+    version_label->setFontSize(12);
+    version_label->setTextColor(p.text_muted);
+    version_pill->addView(version_label);
+    top_bar->addView(version_pill);
+    content->addView(top_bar);
+
+    auto* heading = makePageHeading(
+        brls::getStr("lunarnx/platform/home_title"),
+        brls::getStr("lunarnx/platform/subtitle"));
+    heading->setMarginTop(18);
+    content->addView(heading);
 
     auto* platforms = new brls::Box(brls::Axis::ROW);
-    platforms->setHeight(250);
+    platforms->setHeight(360);
+    platforms->setMarginTop(10);
     platforms->setAlignItems(brls::AlignItems::CENTER);
     platforms->setJustifyContent(brls::JustifyContent::CENTER);
+
     const bool xbox_saved = savedFileExists(lunar::get_token_path());
-    auto* xbox_card = makePlatformTile(brls::getStr("lunarnx/platform/xbox_title"),
+    auto* xbox_card = makePlatformTile(
+        brls::getStr("lunarnx/platform/xbox_title"),
         brls::getStr("lunarnx/platform/xbox_desc"),
         brls::getStr(xbox_saved
             ? "lunarnx/common/signed_in_microsoft"
             : "lunarnx/common/not_signed_in"),
-        "img/platform/xbox.png", [this]() {
-        diagnosticLog("ui-platform", "Xbox Open clicked");
-        openXbox();
-    });
+        "img/platform/xbox.png",
+        xbox_saved,
+        p.xbox,
+        [this]() {
+            diagnosticLog("ui-platform", "Xbox Open clicked");
+            openXbox();
+        });
     platforms->addView(xbox_card);
 
     const bool ps_saved = savedFileExists(lunar::get_ps_credentials_path()) ||
         savedFileExists(lunar::get_psn_token_path());
-    auto* ps_card = makePlatformTile(brls::getStr("lunarnx/platform/ps_title"),
+    auto* ps_card = makePlatformTile(
+        brls::getStr("lunarnx/platform/ps_title"),
         brls::getStr("lunarnx/platform/ps_desc"),
         brls::getStr(ps_saved
             ? "lunarnx/ps/signed_in"
             : "lunarnx/common/not_signed_in"),
-        "img/platform/playstation.png", [this]() {
-        diagnosticLog("ui-platform", "PlayStation Open clicked");
-        openPlayStation();
-    });
+        "img/platform/playstation.png",
+        ps_saved,
+        p.playstation,
+        [this]() {
+            diagnosticLog("ui-platform", "PlayStation Open clicked");
+            openPlayStation();
+        });
     ps_card->setMarginLeft(24);
     platforms->addView(ps_card);
+    wireVerticalGridNavigation({{xbox_card, ps_card}});
     content->addView(platforms);
-    auto* about_tile = makeUtilityTile(
-        brls::getStr("lunarnx/about/home_entry_title"),
-        brls::getStr("lunarnx/about/home_entry_desc"),
-        []() {
-            brls::Application::pushActivity(
-                new AboutActivity(), brls::TransitionAnimation::NONE);
-        });
-    content->addView(about_tile);
-    wireVerticalGridNavigation({{xbox_card, ps_card}, {about_tile}});
+
     workspace->addView(content);
 
     workspace->registerAction(brls::getStr("lunarnx/common/exit"),
@@ -202,8 +256,10 @@ brls::View* PlatformActivity::createContentView() {
             return true;
         });
 
+    auto* frame = makeAppFrame("xpgo", workspace);
+    frame->setHeaderVisibility(brls::Visibility::GONE);
     diagnosticLog("ui-platform", "createContentView complete");
-    return makeAppFrame("LunarNX", workspace);
+    return frame;
 }
 
 void PlatformActivity::onResume() {

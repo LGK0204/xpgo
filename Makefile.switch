@@ -45,7 +45,7 @@ CURL_VERIFY ?= 0
 CURL_VERBOSE ?= 0
 CURL_TIMEOUT_MS ?= 120000
 APP_VERSION ?= $(or $(strip $(shell sed -n '1p' "$(LUNARNX_ROOT)/version.txt" 2>/dev/null)),0.0.0)
-APP_TITLE ?= LunarNX
+APP_TITLE ?= xpgo
 DEV_BRIDGE_UPLOAD_TOKEN ?=
 GIT_COMMIT ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 EXTRA_DFLAGS ?=
@@ -109,7 +109,7 @@ COMMON_FLAGS = $(ARCH) -ffunction-sections -fdata-sections $(DFLAGS) -O2 -Wall -
 CFLAGS  = $(COMMON_FLAGS) \
           -Wno-implicit-function-declaration -Wno-builtin-declaration-mismatch
 CXXFLAGS = $(COMMON_FLAGS) -Wno-builtin-declaration-mismatch -std=gnu++20
-LDFLAGS = -specs=$(LIBNX)/switch.specs -g $(ARCH) -Wl,-Map,$(BUILD)/LunarNX.map \
+LDFLAGS = -specs=$(LIBNX)/switch.specs -g $(ARCH) -Wl,-Map,$(BUILD)/xpgo.map \
     -Wl,--wrap=curl_easy_init
 
 INCDIRS = -Isrc -Ilib -Ilib/switch/include \
@@ -145,7 +145,7 @@ LIBS = -Wl,--start-group -lborealis -lfmt -lyogacore -ltinyxml2 -ldeko3d -lsrtp2
     -lmbedtls -lmbedx509 -lmbedcrypto -lnx -Wl,--end-group
 
 BUILD   ?= build/switch
-TARGET  = $(BUILD)/LunarNX.nro
+TARGET  = $(BUILD)/xpgo.nro
 ROMFS_STAGE = $(BUILD)/romfs
 ROMFS_STAGE_STAMP = $(BUILD)/romfs.stamp
 BOREALIS_RESOURCES = $(shell find $(BOREALIS)/resources -type f 2>/dev/null)
@@ -165,7 +165,7 @@ CXX_SRCS = src/main.cpp lib/qrcodegen/qrcodegen.cpp src/app/ice_candidate_proces
     src/app/xbox_session_client.cpp src/app/xbox_stream_session.cpp \
     src/ui/auth_activity.cpp src/ui/main_activity.cpp src/ui/cloud_library_model.cpp src/ui/cloud_game_card.cpp src/ui/stream_view.cpp src/ui/stream_loading_activity.cpp src/ui/stream_settings_activity.cpp src/ui/button_mapping_activity.cpp src/ui/i18n.cpp src/ui/ui_style.cpp src/ui/qr_code.cpp src/ui/qr_code_view.cpp src/ui/poster_loader.cpp src/ui/recycling_list.cpp \
     src/ui/perf_overlay.cpp src/ui/stream_overlay.cpp \
-    src/ui/platform_activity.cpp src/ui/applet_mode_activity.cpp src/ui/dev_tools_activity.cpp src/ui/ps_activity.cpp src/ui/ps_settings_activity.cpp src/ui/ps_registration_activity.cpp src/ui/psn_login_activity.cpp src/ui/about_activity.cpp \
+    src/ui/platform_activity.cpp src/ui/applet_mode_activity.cpp src/ui/dev_tools_activity.cpp src/ui/ps_activity.cpp src/ui/ps_settings_activity.cpp src/ui/ps_registration_activity.cpp src/ui/psn_login_activity.cpp src/ui/about_activity.cpp src/ui/network_diagnostics_activity.cpp \
     src/input/button_mapping.cpp src/input/gamepad_reader.cpp src/input/xinput_encoder.cpp \
     src/input/xbox_input_accumulator.cpp src/input/rumble_controller.cpp \
     src/auth/token_store.cpp src/auth/xbox_signing.cpp src/auth/auth_manager.cpp src/auth/xbox_auth_errors.cpp src/auth/xbox_login_server.cpp \
@@ -226,9 +226,9 @@ RHO_LIBS = -Wl,--start-group -lborealis -lfmt -lyogacore -ltinyxml2 -ldeko3d \
 all: $(TARGET)
 	@echo "=== Switch Build Complete ===" && ls -lh $(TARGET)
 
-$(TARGET): $(BUILD)/LunarNX.elf $(ROMFS_STAGE_STAMP)
-	$(OBJCOPY) -O binary $< $(BUILD)/LunarNX.bin
-	$(NACP) --create "$(APP_TITLE)" "thinkzhou" $(APP_VERSION) $(BUILD)/nacp.tmp
+$(TARGET): $(BUILD)/xpgo.elf $(ROMFS_STAGE_STAMP)
+	$(OBJCOPY) -O binary $< $(BUILD)/xpgo.bin
+	$(NACP) --create "$(APP_TITLE)" "xpgo" $(APP_VERSION) $(BUILD)/nacp.tmp
 	$(ELF2NRO) $< $@ --icon=res/icon.jpg --nacp=$(BUILD)/nacp.tmp --romfsdir=$(ROMFS_STAGE)
 
 $(ROMFS_STAGE_STAMP): $(ROMFS_SHADERS) $(BOREALIS_RESOURCES) $(APP_ROMFS_FILES) $(XCLOUD_TITLES_RESOURCE) $(CHANGELOG_RESOURCE)
@@ -267,7 +267,7 @@ romfs/shaders/rcas_fsh.dksh: shaders/rcas_fsh.glsl
 chiaki-abi-check:
 	python3 tests/chiaki_switch_abi_test.py
 
-$(BUILD)/LunarNX.elf: $(ALL_OBJS)
+$(BUILD)/xpgo.elf: $(ALL_OBJS)
 	@mkdir -p $(BUILD)
 	$(CXX) $(LDFLAGS) $(ALL_OBJS) $(LIBDIRS) $(LIBS) -o $@
 

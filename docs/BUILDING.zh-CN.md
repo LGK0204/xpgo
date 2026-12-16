@@ -1,0 +1,93 @@
+# 构建与验证记录
+
+## 交付物
+
+本次交付的 NRO 是在 macOS arm64 上使用本地 devkitPro / devkitA64 交叉编译的
+`build/switch/xpgo.nro`，构建时的 `version.txt` 为 `1.0.0`。这是一个基于
+LunarNX 0.3.3 的修改版本。
+
+> 说明：本次环境没有 Docker / sudo，因此没有走仓库原本的 Docker 容器构建；使用的是
+> 仓库自带的原生 devkitPro 构建脚本和本地提取的 devkitPro 包。CI 仍可使用
+> `scripts/build_switch_in_container.sh` 的标准路径。
+
+## 工具链
+
+本次实际使用的主要版本：
+
+- devkitA64（GCC）15.2.0
+- libnx 4.12.0（firmware 21.0.0+ 的 TLS ABI 修复版本）
+- switch-tools 1.13.1
+- deko3d 0.5.0
+- switch-ffmpeg 7.1-5（提供 FFmpeg / libswscale）
+- CMake、pkg-config 使用本地 host 工具
+- Borealis `240223f3`
+- libpeer `9319aa4`
+- chiaki-ng fork `1597a48`
+
+依赖源码位于仓库的 `lib/borealis`、`lib/libpeer`、`github_repos/chiaki-ng-fork`
+（这些目录通常不提交到 Git，但当前工作区中保留着，便于直接重建和满足 AGPL 的
+对应源码提供要求）。
+
+## 从干净源码复现
+
+1. 安装 devkitPro 的 Switch 工具链：devkitA64、libnx、switch-tools、deko3d、
+   switch-cmake、switch-pkg-config，以及 `switch-ffmpeg` 7.1-5 和所需的 portlibs。
+2. 拉取并固定依赖版本：
+
+   ```bash
+   ./scripts/setup_dependencies.sh
+   ./scripts/setup_chiaki_dependencies.sh
+   ```
+
+3. 构建 chiaki-ng 的 Switch 库和头文件：
+
+   ```bash
+   ./tools/chiaki_switch/build_in_container.sh
+   ```
+
+   有 Docker 时也可以改用：
+
+   ```bash
+   ./tools/chiaki_switch/build_in_docker.sh
+   ```
+
+4. 构建 libpeer 相关库并编译 xpgo：
+
+   ```bash
+   ./scripts/build_switch_in_container.sh
+   ```
+
+   成功后在 `build/switch/xpgo.nro` 得到 NRO。
+
+脚本默认会把 `APP_TITLE` 设为 `xpgo`，`APP_VERSION` 读取 `version.txt`。如果只
+需要增量构建，也可以直接调用 Makefile；本次生成的 NRO 使用的关键配置是：
+
+```bash
+make -f Makefile.switch -j"$BUILD_JOBS" \
+  NETWORK_DIAG=0 APP_DIAG=0 DROP_DIAG=1 LATENCY_DIAG=0 XBOX_RESPONSE_TRACE=0 \
+  IPV6=0 CURL_PROVIDER=moonlight CURL_VERIFY=0 CURL_VERBOSE=0 CURL_TIMEOUT_MS=30000
+```
+
+## 本次验证
+
+已通过：
+
+- `build/switch/xpgo.nro` 成功链接；NRO 大小约 23 MB。
+- `tests/switch_nro_bss_test.py`：Switch NRO BSS = **20.4 MiB**（要求低于 32 MiB）。
+- 与本次改动相关的静态/结构回归：
+  `platform_navigation_ui_test.py`、`ui_redesign_structure_test.py`、
+  `about_page_test.py`、`dev_bridge_client_test.py`、
+  `changelog_resource_test.py`、`github_release_workflow_test.py`、
+  `github_actions_switch_build_test.py`、`stream_loading_activity_test.py`、
+  `stream_quick_menu_test.py`、`stream_overlay_layout_test.py`、
+  `stream_presentation_lock_test.py`、`ui_lifecycle_shutdown_test.py`。
+- 版本与更新资源：`version.txt` 为 `1.0.0`，`CHANGELOG.md` 与生成的
+  `changelog.json` 中最新版本均为 `1.0.0`。
+
+**尚未在本人的真实 Switch 上完成串流冒烟测试。** 这是本次交付最重要的待验证项：
+需要确认在当前 22.5.0 / Atmosphère 1.11.2 上，应用启动、Xbox 登录与串流、PSN
+登录与 PS5 串流、网络诊断和 NSP forwarder 均符合预期。真实设备上的结果优先于
+任何静态测试。
+
+仓库中另有部分上游 host 测试依赖 Docker、可选仓库或旧的补丁脚本布局；它们没有
+作为本次 NRO 的验证结论。NRO 本身已完成编译、BSS 检查和上述界面/打包相关回归。

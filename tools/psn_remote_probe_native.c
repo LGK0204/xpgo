@@ -436,8 +436,8 @@ static bool switch_load_config(char **token, char **account_id,
     struct json_object *token_root = NULL;
     struct json_object *config_root = NULL;
     bool success = false;
-    if(!switch_read_file("sdmc:/switch/LunarNX/psn_token.json", &token_text)
-        || !switch_read_file("sdmc:/switch/LunarNX/config.json", &config_text))
+    if(!switch_read_file("sdmc:/switch/xpgo/psn_token.json", &token_text)
+        || !switch_read_file("sdmc:/switch/xpgo/config.json", &config_text))
         goto cleanup;
     token_root = json_tokener_parse(token_text);
     config_root = json_tokener_parse(config_text);
@@ -497,7 +497,7 @@ static void switch_probe_worker(void *arg)
 int main(void)
 {
     consoleInit(NULL);
-    freopen("sdmc:/switch/LunarNX/ps_session_probe.log", "w", stdout);
+    freopen("sdmc:/switch/xpgo/ps_session_probe.log", "w", stdout);
     setvbuf(stdout, NULL, _IOLBF, 0);
     Result socket_result = socketInitializeDefault();
     if(R_FAILED(socket_result))

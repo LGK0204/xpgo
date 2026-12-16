@@ -239,7 +239,7 @@ bool replaceFile(const std::string& target, const std::string& temporary,
 }
 
 std::string deviceIdPath() {
-    return "sdmc:/switch/LunarNX/device_id.txt";
+    return "sdmc:/switch/xpgo/device_id.txt";
 }
 
 std::string loadOrCreateDeviceId() {
@@ -365,7 +365,7 @@ bool DevBridgeClient::install(const DevBuild& build, const std::string& target_p
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, kDownloadTimeoutSeconds);
     curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, kDownloadLowSpeedBytesPerSecond);
     curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, kDownloadLowSpeedSeconds);
-    curl_easy_setopt(curl, CURLOPT_USERAGENT, "LunarNX-Updater");
+    curl_easy_setopt(curl, CURLOPT_USERAGENT, "xpgo-Updater");
     curl_easy_setopt(curl, CURLOPT_ACCEPT_ENCODING, "");
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, LUNARNX_CURL_VERIFY_SSL ? 1L : 0L);
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, LUNARNX_CURL_VERIFY_SSL ? 2L : 0L);
@@ -426,9 +426,9 @@ bool DevBridgeClient::uploadLog(const std::string& log_path, std::string& log_id
     }
     const std::string authorization = "Authorization: Bearer " +
         std::string(LUNARNX_DEV_UPLOAD_TOKEN);
-    const std::string version = "X-LunarNX-Build: " + std::string(LUNARNX_VERSION);
-    const std::string commit = "X-LunarNX-Commit: " + std::string(LUNARNX_GIT_COMMIT);
-    const std::string device = "X-LunarNX-Device: " + loadOrCreateDeviceId();
+    const std::string version = "X-xpgo-Build: " + std::string(LUNARNX_VERSION);
+    const std::string commit = "X-xpgo-Commit: " + std::string(LUNARNX_GIT_COMMIT);
+    const std::string device = "X-xpgo-Device: " + loadOrCreateDeviceId();
     curl_slist* headers = nullptr;
     headers = curl_slist_append(headers, authorization.c_str());
     headers = curl_slist_append(headers, version.c_str());

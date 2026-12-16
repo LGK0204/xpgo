@@ -109,7 +109,7 @@ brls::View* MainActivity::createContentView() {
     const auto& p = uiPalette();
 
     auto* workspace = new brls::Box(brls::Axis::ROW);
-    workspace->setBackgroundColor(p.background);
+    workspace->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     workspace->registerAction(brls::getStr("lunarnx/common/back"),
         brls::ControllerButton::BUTTON_B,
         [this](brls::View*) -> bool {
@@ -159,8 +159,18 @@ brls::View* MainActivity::createContentView() {
 
     auto* sidebar = new brls::Box(brls::Axis::COLUMN);
     sidebar->setWidth(250);
-    sidebar->setPadding(24, 18, 24, 18);
+    sidebar->setPadding(18, 16, 18, 16);
     sidebar->setBackgroundColor(p.surface);
+    sidebar->setMarginTop(12);
+    sidebar->setMarginBottom(12);
+    sidebar->setMarginLeft(12);
+    sidebar->setMarginRight(10);
+    sidebar->setCornerRadius(24);
+    sidebar->setBorderThickness(1);
+    sidebar->setBorderColor(p.border);
+    auto* wordmark = makeBrandWordmark(24);
+    wordmark->setHeight(58);
+    sidebar->addView(wordmark);
 
     source_xbox_ = makeSidebarButton(
         brls::getStr("lunarnx/common/remote_play"), true, UiIcon::Console);
@@ -169,13 +179,6 @@ brls::View* MainActivity::createContentView() {
         return true;
     });
     sidebar->addView(source_xbox_);
-    source_cloud_ = makeSidebarButton(brls::getStr("lunarnx/common/xcloud"),
-        false, UiIcon::Cloud);
-    source_cloud_->registerClickAction([this](brls::View*) -> bool {
-        setStreamSource(StreamSource::Cloud);
-        return true;
-    });
-    sidebar->addView(source_cloud_);
 
     auto* settings_btn = makeSidebarButton(
         brls::getStr("lunarnx/common/xbox_settings"), false, UiIcon::Settings);
@@ -215,11 +218,11 @@ brls::View* MainActivity::createContentView() {
     auto* scroll = new brls::ScrollingFrame();
     scroll_frame_ = scroll;
     scroll->setGrow(1.0f);
-    scroll->setBackgroundColor(p.background);
+    scroll->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setScrollingBehavior(brls::ScrollingBehavior::CENTERED);
     auto* root = new brls::Box(brls::Axis::COLUMN);
     root->setPadding(24, 42, 32, 42);
-    root->setBackgroundColor(p.background);
+    root->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setContentView(root);
     workspace->addView(scroll);
 
@@ -259,54 +262,7 @@ brls::View* MainActivity::createContentView() {
         return true;
     });
     content_header->addView(refreshBtn);
-
-    auto* searchBtn = new brls::Button();
-    cloud_search_btn_ = searchBtn;
-    styleSecondaryButton(searchBtn);
-    searchBtn->setMarginLeft(10);
-    updateCloudSearchButtonLabel();
-    searchBtn->registerClickAction([this](brls::View*) -> bool {
-        if (stream_source_ != StreamSource::Cloud) {
-            if (status_) {
-                status_->setText(brls::getStr("lunarnx/main/switch_to_xcloud"));
-            }
-            return true;
-        }
-        promptCloudSearch();
-        return true;
-    });
-    content_header->addView(searchBtn);
     root->addView(content_header);
-
-    cloud_toolbar_ = new brls::Box(brls::Axis::ROW);
-    cloud_toolbar_->setHeight(52);
-    cloud_toolbar_->setAlignItems(brls::AlignItems::CENTER);
-
-    auto add_cloud_tab = [this](brls::Button*& tab, CloudLibraryFilter filter) {
-        tab = new brls::Button();
-        tab->setWidth(155);
-        tab->setMarginRight(8);
-        tab->registerClickAction([this, filter](brls::View*) -> bool {
-            selectCloudTab(filter);
-            return true;
-        });
-        cloud_toolbar_->addView(tab);
-    };
-    add_cloud_tab(cloud_recent_tab_, CloudLibraryFilter::Recent);
-    add_cloud_tab(cloud_new_tab_, CloudLibraryFilter::New);
-    add_cloud_tab(cloud_all_tab_, CloudLibraryFilter::All);
-
-    cloud_sort_btn_ = new brls::Button();
-    styleSecondaryButton(cloud_sort_btn_);
-    cloud_sort_btn_->setWidth(210);
-    cloud_sort_btn_->setMarginLeft(24);
-    cloud_sort_btn_->registerClickAction([this](brls::View*) -> bool {
-        cycleCloudSort();
-        return true;
-    });
-    cloud_toolbar_->addView(cloud_sort_btn_);
-    root->addView(cloud_toolbar_);
-    updateCloudToolbar();
 
     console_list_ = new brls::Box(brls::Axis::COLUMN);
     console_list_->setMarginBottom(18);
@@ -629,7 +585,7 @@ void MainActivity::refreshConsoles() {
         item->setMarginBottom(12);
         item->setAlignItems(brls::AlignItems::CENTER);
         item->setFocusable(can_connect);
-        item->setHighlightCornerRadius(10);
+        item->setHighlightCornerRadius(24);
         auto* glyph = new ConsoleGlyphView(c.console_type, can_connect);
         glyph->setWidth(82);
         glyph->setHeight(72);

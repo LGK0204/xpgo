@@ -563,9 +563,9 @@ index c763e80..fe0f63e 100644
 +#if PEER_CONNECTION_ENABLE_DEBUG_LOGS
 +static void peer_connection_debug_log(const char* format, ...) {
 +#ifdef __SWITCH__
-+  const char* path = "sdmc:/switch/LunarNX/lunarnx.log";
++  const char* path = "sdmc:/switch/xpgo/xpgo.log";
 +#else
-+  const char* path = "./lunarnx.log";
++  const char* path = "./xpgo.log";
 +#endif
 +  FILE* log = fopen(path, "a");
 +  if (!log) {
@@ -1370,9 +1370,9 @@ index 644f8d8..466d0c6 100644
  
 +static void sctp_debug_log(const char* format, ...) {
 +#ifdef __SWITCH__
-+  const char* path = "sdmc:/switch/LunarNX/lunarnx.log";
++  const char* path = "sdmc:/switch/xpgo/xpgo.log";
 +#else
-+  const char* path = "./lunarnx.log";
++  const char* path = "./xpgo.log";
 +#endif
 +  FILE* log = fopen(path, "a");
 +  if (!log) {

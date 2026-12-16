@@ -2,6 +2,7 @@
 #include "stream_settings_activity.h"
 
 #include "button_mapping_activity.h"
+#include "network_diagnostics_activity.h"
 #include "i18n.h"
 #include "ui_style.h"
 #include "../common.h"
@@ -329,7 +330,7 @@ StreamSettingsActivity::StreamSettingsActivity(
 brls::View* StreamSettingsActivity::createContentView() {
     const auto& p = uiPalette();
     auto* scroll = new brls::ScrollingFrame();
-    scroll->setBackgroundColor(p.background);
+    scroll->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setScrollingBehavior(brls::ScrollingBehavior::CENTERED);
     scroll->registerAction(brls::getStr("lunarnx/settings/back_action"),
         brls::ControllerButton::BUTTON_B,
@@ -340,7 +341,7 @@ brls::View* StreamSettingsActivity::createContentView() {
 
     auto* root = new brls::Box(brls::Axis::COLUMN);
     root->setPadding(18, 52, 32, 52);
-    root->setBackgroundColor(p.background);
+    root->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setContentView(root);
 
     const bool addGlobalSettings = scope_ == StreamSettingsScope::Global;
@@ -472,6 +473,24 @@ brls::View* StreamSettingsActivity::createContentView() {
         });
     image_card->addView(dithering);
     root->addView(image_card);
+
+    root->addView(makeSectionHeader(
+        brls::getStr("lunarnx/settings/network_section"),
+        brls::getStr("lunarnx/settings/network_section_detail")));
+    auto* network_card = makeUiCard();
+    network_card->setPadding(4, 8, 4, 8);
+    auto* diagnostics = new brls::DetailCell();
+    diagnostics->setText(brls::getStr("lunarnx/settings/network_diagnostics"));
+    diagnostics->setDetailText(
+        brls::getStr("lunarnx/settings/network_diagnostics_detail"));
+    diagnostics->registerClickAction([](brls::View*) -> bool {
+        brls::Application::pushActivity(
+            new NetworkDiagnosticsActivity(),
+            brls::TransitionAnimation::NONE);
+        return true;
+    });
+    network_card->addView(diagnostics);
+    root->addView(network_card);
     }
 
     if (scope_ == StreamSettingsScope::Xbox) {
@@ -514,54 +533,6 @@ brls::View* StreamSettingsActivity::createContentView() {
     });
     controller_card->addView(button_mapping);
     root->addView(controller_card);
-
-    root->addView(makeSectionHeader(
-        brls::getStr("lunarnx/settings/region_section"),
-        brls::getStr("lunarnx/settings/region_section_detail")));
-    auto* cloud_card = makeUiCard();
-    cloud_card->setPadding(4, 8, 4, 8);
-    std::vector<std::string> game_language_labels;
-    game_language_labels.reserve(kGameLanguageCount);
-    for (const auto& option : kGameLanguages) {
-        game_language_labels.emplace_back(std::strcmp(option.value, "auto") == 0
-            ? brls::getStr("lunarnx/settings/game_language_auto")
-            : option.label);
-    }
-    auto* game_language = new brls::SelectorCell();
-    game_language->init(brls::getStr("lunarnx/settings/game_language"),
-        game_language_labels,
-        gameLanguageIndex(settings_.preferred_game_language),
-        [this](int selected) {
-            selected = std::max(0, std::min(selected,
-                static_cast<int>(kGameLanguageCount - 1)));
-            settings_.preferred_game_language = kGameLanguages[selected].value;
-            if (ctrl_) {
-                ctrl_->setPreferredGameLanguage(
-                    resolvePreferredGameLanguage(settings_.preferred_game_language));
-            }
-        });
-    cloud_card->addView(game_language);
-    std::vector<std::string> region_labels;
-    region_labels.reserve(kRegionCount);
-    for (const auto& region : kRegions) {
-        region_labels.emplace_back(brls::getStr(region.label_key));
-    }
-    auto* region = new brls::SelectorCell();
-    region->init(brls::getStr("lunarnx/settings/region"), region_labels,
-        ctrl_ ? regionIndexForIp(ctrl_->getForceRegionIp()) : 0,
-        [this](int selected) {
-            selected = std::max(0, std::min(selected,
-                static_cast<int>(kRegionCount - 1)));
-            if (ctrl_) ctrl_->setForceRegionIp(kRegions[selected].ip);
-            saveRegion(kRegions[selected].ip);
-            lunar::diagnosticLog("ui-settings", "xCloud region=%s ip=%s",
-                                 kRegions[selected].label_key,
-                                 kRegions[selected].ip[0]
-                                     ? kRegions[selected].ip
-                                     : "(native)");
-        });
-    cloud_card->addView(region);
-    root->addView(cloud_card);
     }
 
     auto* close = new brls::Button();

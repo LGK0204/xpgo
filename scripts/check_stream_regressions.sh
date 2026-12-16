@@ -311,7 +311,7 @@ if rg -n 'Applet Mode is unsupported|appletGetAppletType|AppletType_Application|
   fail "Switch startup must stay light and must not restore an Applet Mode blocking screen"
 fi
 
-if ! rg -n 'sdmc:/switch/LunarNX/lunarnx\.log' src/diagnostics.h src/platform/switch_wrapper.c >/dev/null ||
+if ! rg -n 'sdmc:/switch/xpgo/lunarnx\.log' src/diagnostics.h src/platform/switch_wrapper.c >/dev/null ||
    ! rg -n 'diagnosticLog\("main"' src/main.cpp >/dev/null; then
   fail "Switch startup must write an SD-card diagnostic log for hbmenu-launched failures"
 fi
@@ -331,7 +331,7 @@ if ! rg -n 'static int nxlink_sock = -1' src/platform/switch_wrapper.c >/dev/nul
 fi
 
 if ! rg -n 'src/platform/switch_wrapper\.c' Makefile.switch >/dev/null; then
-  fail "Switch build must link LunarNX switch_wrapper.c so romfs and Switch services are initialized before Borealis startup"
+  fail "Switch build must link xpgo switch_wrapper.c so romfs and Switch services are initialized before Borealis startup"
 fi
 
 if rg -n 'socketInitializeDefault\(\)|socketExit\(\)' src/main.cpp >/dev/null; then
@@ -341,13 +341,13 @@ fi
 if ! rg -n 'ROMFS_STAGE' Makefile.switch >/dev/null ||
    ! rg -n 'lib/borealis/resources' Makefile.switch >/dev/null ||
    ! rg -n -- '--romfsdir=\$\(ROMFS_STAGE\)' Makefile.switch >/dev/null; then
-  fail "Switch NRO must stage Borealis resources into romfs alongside LunarNX assets"
+  fail "Switch NRO must stage Borealis resources into romfs alongside xpgo assets"
 fi
 
 if ! awk '
   /int main\(int argc, char\* argv\[\]\)/ { inside=1 }
   inside && /brls::Application::init\(\)/ && !init { init=NR }
-  inside && /brls::Application::createWindow\("LunarNX"\)/ && !window { window=NR }
+  inside && /brls::Application::createWindow\("xpgo"\)/ && !window { window=NR }
   inside && /brls::Application::pushActivity/ && !push { push=NR }
   END { exit (init && window && push && init < window && window < push) ? 0 : 1 }
 ' src/main.cpp; then
@@ -459,7 +459,7 @@ for file in src/api/http_client.cpp src/auth/auth_manager.cpp src/api/xbox_api_c
 done
 
 if ! rg -n 'src/platform/switch_wrapper\.c' Makefile.switch >/dev/null; then
-  fail "Switch build must use LunarNX-owned switch_wrapper.c so startup diagnostics are tracked"
+  fail "Switch build must use xpgo-owned switch_wrapper.c so startup diagnostics are tracked"
 fi
 
 if ! [[ -f src/platform/switch_wrapper.c ]] ||

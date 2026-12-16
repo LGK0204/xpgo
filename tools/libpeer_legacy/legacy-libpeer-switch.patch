@@ -59,9 +59,9 @@ index 6055e0f..9d1a82b 100644
 +#if AGENT_ENABLE_DEBUG_LOGS
 +static void agent_ice_debug_log(const char* format, ...) {
 +#ifdef __SWITCH__
-+  const char* path = "sdmc:/switch/LunarNX/lunarnx.log";
++  const char* path = "sdmc:/switch/xpgo/xpgo.log";
 +#else
-+  const char* path = "./lunarnx.log";
++  const char* path = "./xpgo.log";
 +#endif
 +  FILE* log = fopen(path, "a");
 +  if (!log) {
@@ -1449,9 +1449,9 @@ index 4d750e0..a35e0f8 100644
  #if CONFIG_MBEDTLS_DEBUG
  static void dtls_srtp_debug(void* ctx, int level, const char* file, int line, const char* str) {
 +#ifdef __SWITCH__
-+  FILE* log = fopen("sdmc:/switch/LunarNX/lunarnx.log", "a");
++  FILE* log = fopen("sdmc:/switch/xpgo/xpgo.log", "a");
 +#else
-+  FILE* log = fopen("./lunarnx.log", "a");
++  FILE* log = fopen("./xpgo.log", "a");
 +#endif
 +  if (log) {
 +    fprintf(log, "[DEBUG-mbedtls] level=%d %s:%d: %s",

@@ -9,12 +9,16 @@ namespace lunar::ui {
 
 struct UiPalette {
     NVGcolor background;
+    NVGcolor backdrop_top;
+    NVGcolor backdrop_bottom;
     NVGcolor surface;
     NVGcolor surface_alt;
     NVGcolor card;
     NVGcolor card_muted;
     NVGcolor accent;
     NVGcolor accent_soft;
+    NVGcolor primary;
+    NVGcolor primary_soft;
     NVGcolor text;
     NVGcolor text_muted;
     NVGcolor border;
@@ -22,6 +26,11 @@ struct UiPalette {
     NVGcolor warning;
     NVGcolor error;
     NVGcolor stream_overlay;
+    NVGcolor xbox;
+    NVGcolor playstation;
+    NVGcolor glow_a;
+    NVGcolor glow_b;
+    NVGcolor glow_c;
 };
 
 void installLunarTheme();
@@ -34,9 +43,20 @@ void addFlatRow(brls::Box* section, brls::View* row);
 brls::Box* makeSectionHeader(const std::string& title,
                              const std::string& subtitle = "");
 brls::Label* makeMutedLabel(const std::string& text, float font_size = 14);
+brls::Box* makeBrandWordmark(float font_size = 30.0f);
 void stylePrimaryButton(brls::Button* button);
 void styleSecondaryButton(brls::Button* button);
 void styleQuietButton(brls::Button* button);
+
+/// A full-window AppletFrame that paints the xpgo liquid-glass backdrop behind
+/// its header, content, and footer. It intentionally keeps the frame's own
+/// background transparent so the backdrop also covers the title bar area.
+class GlassAppFrame : public brls::AppletFrame {
+public:
+    explicit GlassAppFrame(brls::View* content);
+    void draw(NVGcontext* vg, float x, float y, float width, float height,
+              brls::Style style, brls::FrameContext* ctx) override;
+};
 
 brls::AppletFrame* makeAppFrame(const std::string& title,
                                 brls::View* content);

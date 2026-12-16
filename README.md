@@ -1,229 +1,134 @@
-# LunarNX
+# xpgo
 
-English | [简体中文](README.zh-CN.md)
+![xpgo](branding/xpgo-icon-rounded.png)
 
-![LunarNX — Xbox, PlayStation, and cloud gaming on Nintendo Switch](res/appstore/banner.png)
+**xpgo** 是运行在破解的 Nintendo Switch 1（OLED）上的自制串流客户端。它基于
+[LunarNX](https://github.com/thinkzhou/LunarNX) 0.3.3，专门为“自己的 Xbox 与
+PlayStation 主机”的远程游玩而整理：保留 Xbox Remote Play 与 chiaki-ng 的
+PlayStation 串流内核，移除了界面里的 Xbox 云游戏入口，并重做了界面。
 
-An unofficial Xbox and PlayStation game-streaming client for Nintendo Switch homebrew.
+当前交付版本：**1.0.0**。
 
-LunarNX brings Xbox Remote Play, Xbox Cloud Gaming, and PlayStation Remote Play into one controller-first Switch application.
+## 特性
 
-**Download the latest build from [GitHub Releases](https://github.com/thinkzhou/LunarNX/releases/latest).**
+- 串流你自己的 **Xbox One / Xbox Series** 主机（Remote Play），支持局域网与外网。
+- 串流 **PlayStation 4 / PlayStation 5**（本地局域网或 PSN 远程），PS 端使用
+  chiaki-ng 内核。
+- 硬件视频解码（NVDEC）与低延迟渲染；默认 `720p / 10 Mbps / 60 fps`，可在设置中
+  选择 `1080p / 20 Mbps` 或 `1080p HQ / 30 Mbps`。默认档位优先稳定性。
+- **iOS 27 “Liquid Glass” 风格界面**：全屏渐变玻璃背景、半透明毛玻璃卡片、
+  胶囊按钮、圆角聚焦高亮、自定义 `xpgo` 图标。
+- **中文为默认界面语言**，可在「设置 → 语言」切换到 English / 繁體中文。
+  语言切换后需要重启 xpgo 生效。
+- **应用内网络诊断**（「设置 → 网络 → 网络诊断」）：检查本地 IP / 网关 / DNS、
+  Microsoft / PlayStation 服务 TCP 可达性，以及多个 STUN 服务器上的 UDP 映射
+  是否一致。
+- 保留上游的断线恢复、丢包恢复、自适应码率、重连与安全退出逻辑。
 
-## Highlights
+## 文件
 
-- Xbox Remote Play from your own Xbox One or Xbox Series console
-- Xbox Cloud Gaming library, recent titles, search, and playback
-- PlayStation Remote Play for paired PS4 and PS5 consoles
-- Local PlayStation discovery, pairing, wake-up, and streaming
-- PlayStation Network sign-in, PS5 device discovery, and remote streaming through PSN
-- 720p, 1080p, and 1080p HQ quality profiles shared by Xbox and PlayStation
-- Hardware-accelerated H.264 and PS5 HEVC video, low-latency audio, and responsive controller input
-- Separate Xbox and PlayStation button-mapping profiles, including multi-button combinations
-- PlayStation touchpad gestures and Switch six-axis motion forwarding
-- PlayStation rumble and DualSense haptics forwarded to Switch vibration
-- In-stream performance monitoring, platform Home/Guide button, and safe disconnect controls
-- Stream recovery after returning from the HOME menu
-- Optional image upscaling and sharpening
-- English, Simplified Chinese, and Traditional Chinese interfaces
+- `dist/xpgo.nro`：可直接放到 Switch SD 卡运行的自制程序。
+- `dist/xpgo-icon-512.png`：生成桌面图标 NSP 时使用的图标（可替换 NRO 自带图标）。
+- `docs/LOCKPICK_RCM.zh-CN.md`：用 Lockpick_RCM_Pro 导出 PROD 密钥的教程。
+- `docs/NSP_FORWARDER.zh-CN.md`：在 Switch 本地生成 NSP 桌面图标的两种方法。
+- `docs/BUILDING.zh-CN.md`：从源码复现 NRO 的构建说明与验证记录。
+- `branding/`：图标源文件、生成脚本与 Inter 字体许可。
 
-Xbox Remote Play on local and remote networks, Xbox Cloud Gaming, local PS4 and PS5 Remote Play, and PS5 Remote Play through PSN have all been tested on real Nintendo Switch hardware. These paths can stream video and audio and accept controller input; availability still varies with console configuration, account permissions, NAT behavior, and network quality.
+## 安装与运行
 
-> [!WARNING]
-> LunarNX is early-stage homebrew software. It requires a modified Nintendo Switch capable of running NRO applications and does not work on an unmodified retail console.
+1. 在 SD 卡创建目录 `sdmc:/switch/xpgo/`，把 `dist/xpgo.nro` 放入其中，路径应为
+   `sdmc:/switch/xpgo/xpgo.nro`。
+2. **从 Homebrew Menu 以完整内存模式启动**：在 Switch 主界面按住 `R` 选择一个已安装
+   游戏进入 hbmenu（title override），然后选择 `xpgo`。也可以从更新过的 Homebrew
+   Menu NSP 启动 hbmenu。
+3. 不要直接从「相册」启动：相册是 applet 模式，内存不足，xpgo 会显示完整内存模式
+   提示页。
+4. 如果想在主界面生成 **xpgo 专属图标**，请按
+   [`docs/NSP_FORWARDER.zh-CN.md`](docs/NSP_FORWARDER.zh-CN.md) 操作。生成 NSP
+   需要你自己的 `prod.keys`；本交付不包含 NSP 成品，也不包含任何密钥。
 
-## Compatibility
-
-| Feature | Status |
-| --- | --- |
-| Xbox Remote Play on the same LAN | Tested on real Switch hardware |
-| Xbox Cloud Gaming | Tested on real Switch hardware |
-| PS5 Remote Play through PlayStation Network | Tested on real Switch hardware |
-| Local PS5 discovery, pairing, wake-up, and streaming | Tested on real Switch hardware |
-| Local PS4 discovery, pairing, wake-up, and streaming | Tested on real Switch hardware |
-| 720p / 1080p / 1080p HQ | Available for Xbox and PlayStation sessions |
-| Xbox Remote Play over the internet | Tested on real Switch hardware; requires a compatible direct network path |
-
-Remote streaming still depends on account permissions, console settings, NAT behavior, Sony/Microsoft services, and network quality. A successful test on one network does not guarantee connectivity on every network.
-
-## Requirements
-
-- A Nintendo Switch capable of running homebrew NRO applications, typically with Atmosphere CFW
-- Homebrew Menu running through title override/full-memory mode
-- A stable 5 GHz Wi-Fi or wired network connection
-
-For Xbox:
-
-- An Xbox One or Xbox Series console with Remote features enabled, or
-- A Microsoft account eligible for Xbox Cloud Gaming
-
-For PlayStation:
-
-- A PS4 or PS5 with Remote Play enabled
-- A pairing PIN from the console for first-time local registration
-- A PlayStation Network account for remote PS5 discovery and streaming through PSN
-
-Xbox Cloud Gaming availability depends on account entitlement and region. PlayStation remote connectivity depends on the console, PSN account, NAT, and network environment.
-
-## Installation
-
-1. Download the latest ZIP or NRO asset from the [Releases page](https://github.com/thinkzhou/LunarNX/releases). Release tags identify versions; release asset filenames remain stable.
-2. Install it at the following path:
-
-   ```text
-   sdmc:/switch/LunarNX/LunarNX.nro
-   ```
-
-   The ZIP contains the compatibility directory `LunarNX-0.3.0/LunarNX.nro` so Sphaira can identify and replace package contents using its current store metadata. Rename that directory to `LunarNX` while extracting it into the SD card's `switch/` directory. For a standalone NRO, copy it to the path above.
-
-3. Open Homebrew Menu using title override/full-memory mode, then launch LunarNX.
-
-Do not share the contents of `sdmc:/switch/LunarNX/`. It may contain Microsoft tokens, PlayStation credentials, PSN session data, console identifiers, and diagnostic logs.
-
-## Getting Started
-
-LunarNX opens with a platform selector. Choose Xbox or PlayStation.
+## 首次使用
 
 ### Xbox
 
-1. Start Microsoft sign-in.
-2. Scan the QR code with a phone on the same network, or open the displayed device-login URL and enter the code.
-3. Select a registered Xbox console or open the Xbox Cloud Gaming library.
-4. Choose a quality profile in Settings.
-5. Select **Play**, **Connect**, or **Wake & connect**.
+- 选择 Xbox 卡片，按屏幕提示用手机或电脑完成 Microsoft 设备码 / 网页登录。
+- 确保 Xbox 已启用远程功能：
+  `设置 → 设备和连接 → 远程功能 → 启用远程功能`。
+- 登录令牌、控制台缓存以及 xpgo 的配置文件都保存在 `sdmc:/switch/xpgo/`。
+- 外网远程播放需要 Xbox 网络允许一条可直连的路径；如果路由器是严格 NAT /
+  运营商 CGNAT，Xbox 外网串流可能无法建立。请先在「设置 → 网络 → 网络诊断」查看
+  UDP 映射结果。
 
 ### PlayStation
 
-For local play:
+- 在 PS4 / PS5 上启用：
+  - `设置 → 系统 → 远程游玩 → 启用远程游玩`
+  - 待机时保持网络连接，并允许从网络唤醒
+- 在 xpgo 的 PlayStation 页面使用手机扫描 PSN 登录二维码，完成 PSN 登录后配对
+  主机。
+- 局域网内串流不依赖 PSN 服务器；外网远程串流通过 PSN 打洞，需要家中的 PS
+  主机保持联网并处于可用状态。
 
-1. Enable Remote Play on the PS4 or PS5.
-2. Search the local network, or select **Pair by IP**.
-3. On the console, open the Remote Play device-registration screen and enter its pairing PIN in LunarNX.
-4. Select the paired console and connect. A console in rest mode can be woken when the required registration data is available.
+### 控制器
 
-For remote PS5 play through PSN:
+- 主界面：方向键选择平台，`A` 进入；`X` 打开全局设置，`Y` 打开关于，`B` 返回。
+- 使用 Switch 的手柄导航界面，`B` 返回，`A` 确认。
+- 打开网络诊断：主界面按 `X`，进入「设置 → 网络 → 网络诊断」。
+- 串流中的安全断开快捷键仍为上游约定的 `Minus + Plus`（连续两次确认）；也建议在
+  串流菜单里断开，避免直接强制关闭。
 
-1. Open the PlayStation page and choose PlayStation Network sign-in.
-2. Scan the displayed QR code with a phone on the same network, complete Sony sign-in, and send the result back to LunarNX from the phone helper page.
-3. Refresh the PSN device list.
-4. Select a PS5 with Remote Play enabled.
-5. Wait while LunarNX creates the PSN session, establishes the control and data paths, and starts the Chiaki streaming session.
+## 网络诊断
 
-If the PlayStation user profile has a four-digit login PIN, LunarNX will request it during connection.
+打开「全局设置 → 网络 → 网络诊断」，页面会显示：
 
-Start with 720p if network quality is uncertain. PSN connection establishment can take up to a minute on some networks.
+- 本地连接类型、本地 IP、网关、DNS。
+- Microsoft 登录服务、PlayStation 服务的 TCP 443 连通性。
+- 三个 STUN 服务器返回的公网映射；成功数量 ≥ 2 时会比较端口是否一致。
+  - 一致：NAT 对这两个目标保持相同映射，外网直连的可行性相对更好。
+  - 不一致：端口随目标变化（常见于对称型 NAT），Xbox 外网直连可能失败。
+  - 成功服务器不足 2 个：无法判断。
 
-## Controls
+诊断结果只是连通性参考，并不能代替路由器的完整 NAT 类型检测。外网串流仍受宽带
+NAT、运营商策略和 Xbox / PlayStation 网络状态影响。
 
-LunarNX maps face buttons by physical position so the bottom, right, left, and top buttons match the remote console layout.
+## 已知限制
 
-| Nintendo Switch | Xbox | PlayStation |
-| --- | --- | --- |
-| B (bottom) | A | Cross |
-| A (right) | B | Circle |
-| Y (left) | X | Square |
-| X (top) | Y | Triangle |
-| L / R | LB / RB | L1 / R1 |
-| ZL / ZR | LT / RT | L2 / R2 |
-| Minus | View | Share |
-| Plus | Menu | Options |
-| L + R + Plus | Xbox Guide / Nexus | PS button |
-| Left / right stick click | L3 / R3 | L3 / R3 |
-| D-pad / sticks | D-pad / sticks | D-pad / sticks |
+- **不含云游戏**：界面和设置里不再提供 xCloud / 云游戏入口；只保留自己的
+  Xbox 与 PlayStation 主机串流。
+- **本构建尚未在真实 Switch 上完成验证**：本 NRO 已在当前环境用 devkitA64 15.2.0、
+  libnx 4.12.0 交叉编译，并通过 NRO BSS / 静态界面回归；完整串流流程需要实机
+  测试。如果遇到启动失败、黑屏、NAT 问题，请把现象和
+  `sdmc:/switch/xpgo/xpgo.log` 的最后一段反馈过来；分享日志前请先删除令牌、账号
+  ID、主机 ID 等隐私信息。
+- **NSP forwarder 兼容性**：桌面图标依赖第三方 forwarder 工具和模板。当前
+  Switch 固件 22.5.0 较新，如果生成的 NSP 启动时报旧版 homebrew / ABI 错误，
+  这说明是工具模板问题，不是 xpgo 的 NRO 问题；可以先使用 hbmenu 启动，或等待
+  forwarder 模板更新。详见图标教程。
+- **外网 Xbox 串流**需要可直连的路径；PS5 外网串流需要 PSN 可达。
+- **数据目录**：如果你是重新安装，旧 LunarNX 的配置和令牌不会自动迁移；xpgo
+  使用独立的 `sdmc:/switch/xpgo/` 目录。
 
-ZL and ZR are digital Switch buttons, so analog trigger pressure is reported as either 0% or 100%.
+## 许可、署名与源代码
 
-Xbox and PlayStation button mappings can be customized independently in each platform's settings. Single buttons and button combinations are supported; LunarNX marks conflicting mappings and can restore the defaults.
+xpgo 是 LunarNX 的修改版本。LunarNX 原始代码采用 MIT 许可，PlayStation 串流
+路径使用 chiaki-ng（AGPL-3.0）；两者链接后的成品按 AGPL-3.0 分发。完整源代码
+位于本仓库（当前工作区保留了 `lib/` 与 `github_repos/` 中的依赖源码），并保留了
+上游的版权、许可和第三方声明：
 
-The Switch Capture button can also be assigned. For example, assign **Capture** to **Guide** in the Xbox mapping to use it as the Xbox/Nexus button while streaming. LunarNX temporarily takes control of the Capture button only when a mapping uses it, then restores the system screenshot behavior after the stream ends.
+- 原始项目：[LunarNX](https://github.com/thinkzhou/LunarNX)（0.3.3，
+  上游提交 `949858e`）
+- PS 串流内核：[chiaki-ng](https://github.com/chiaki-ng/chiaki-ng)（fork 提交
+  `1597a485`）
+- WebRTC：[libpeer](https://github.com/sepfy/libpeer)（提交 `9319aa4`）
+- UI：[Borealis](https://github.com/XITRIX/borealis)（提交 `240223f`）
+- 其他组件与许可证：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、
+  [LICENSE](LICENSE)、[LICENSES/](LICENSES/)。
 
-- Swipe left from the right edge of the touch screen to open the stream menu.
-- The menu shows performance information and uses the correct **Xbox button** or **PS button** label for the active platform.
-- Press **L + R + Plus** to send the platform Guide/PS button.
-- To stop streaming with buttons, press **Minus + Plus together twice within three seconds**.
-- The touch menu also requires a second confirmation before disconnecting.
-- During a PlayStation stream, touches and swipes outside the menu gesture area are forwarded to the DualShock/DualSense touchpad. A short tap or long press sends a touchpad click.
-- During a PlayStation stream, supported Joy-Con, Pro Controller, and handheld-mode motion data is forwarded as controller gyroscope, accelerometer, and orientation input.
-- During supported PlayStation sessions, remote rumble and DualSense haptics are converted to Switch vibration.
+本次 xpgo 修改包括：重做界面与主题、替换应用名与图标、调整数据目录与中文默认
+语言、移除云游戏可见入口与设置项、新增网络诊断和关于页面品牌信息、调整构建
+环境。具体修改记录见版本库提交历史与 `CHANGELOG.md`。
 
-## PlayStation Notes
+## 文档索引与构建
 
-- PlayStation protocol code is isolated under `src/ps/` and uses [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng).
-- Remote PS5 streaming uses PlayStation Network signaling and Chiaki hole punching. Restrictive NAT, firewall rules, Wi-Fi loss, or PSN service behavior can still prevent a connection.
-- PS5 sessions can use H.264 or HEVC; PS4 sessions use H.264. Requested codec, resolution, and bitrate come from the LunarNX quality settings.
-- Exiting a stream stops and joins the Chiaki session, finalizes the session, releases PSN/hole-punch resources, and shuts down the media pipeline.
-- PSN credentials and registration files are private. Never include them in an issue or log upload.
-
-## Troubleshooting
-
-- **The app does not start:** launch Homebrew Menu with title override. Applet Mode may not provide enough memory for streaming and hardware decoding.
-- **Video stutters or becomes blocky:** use 5 GHz Wi-Fi, move closer to the access point, reduce competing traffic, or try 720p.
-- **Xbox is not found:** confirm Remote features are enabled and the Xbox and Switch are on the same LAN.
-- **Xbox internet Remote Play cannot connect:** the connection currently needs a direct path; restrictive NAT or firewalls may block it.
-- **Cloud games are unavailable:** confirm that the Microsoft account and region are eligible for Xbox Cloud Gaming.
-- **PlayStation is not found locally:** confirm Remote Play is enabled, both devices are on the same LAN, and client isolation is disabled on the access point.
-- **PlayStation pairing fails:** verify the console IP, console type, and current eight-digit Remote Play pairing PIN.
-- **PSN device list is empty:** confirm the PSN account is the account linked to the PS5 and that Remote Play is enabled on the console.
-- **Remote PS5 connection fails:** retry on a stable network. NAT behavior, PSN signaling, UDP hole punching, and console state all affect the result.
-- **The console asks for a login PIN:** enter the four-digit PIN configured for that PlayStation user profile.
-
-## Screenshots
-
-The existing screenshots show the Xbox interface; updated PlayStation screenshots will be added as the UI stabilizes.
-
-| Console discovery | Stream settings |
-| --- | --- |
-| ![LunarNX Xbox console discovery screen](docs/screenshots/find_xbox.jpg) | ![LunarNX resolution and decoder settings](docs/screenshots/settings.jpg) |
-
-![LunarNX establishing a streaming session](docs/screenshots/connecting.jpg)
-
-## Community, Author Support, And Privacy
-
-### Community
-
-- Project author: [thinkzhou](https://github.com/thinkzhou)
-- LunarNX QQ group: **736743823**
-- LunarNX Discord: [discord.gg/cFZj8mpg2K](https://discord.gg/cFZj8mpg2K)
-- Issues and releases: [GitHub repository](https://github.com/thinkzhou/LunarNX)
-
-### Support The Author
-
-LunarNX is free and open-source software. If it is useful to you and you would like to support continued development, you can use either option below.
-
-| WeChat Pay | Alipay |
-| --- | --- |
-| <img src="romfs/img/support/wechat.png" alt="WeChat Pay support QR code" width="220"> | <img src="romfs/img/support/alipay.png" alt="Alipay support QR code" width="220"> |
-
-Support is entirely optional and does not affect access to releases, features, or issue reporting.
-
-### Issue Reports And Privacy
-
-Before reporting a problem, read [SECURITY.md](SECURITY.md). Never post token files, PS credential files, complete logs, raw service responses, console identifiers, account IDs, or public IP addresses. A useful report includes the selected platform and quality profile, Switch model and firmware, local/cloud/PSN connection type, network type, and only the smallest redacted log excerpt needed.
-
-## Development
-
-Build instructions, validation commands, architecture, and testing notes are documented in the [development guide](docs/development.md). Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Switch builds must use Docker/devkitA64. The combined Xbox/PlayStation build uses the bundled curl 8.x WebSocket build and the legacy local libpeer path:
-
-```sh
-docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work \
-  devkitpro/devkita64:20251117 bash -lc '
-    set -e
-    export DEVKITPRO=/opt/devkitpro
-    export PATH=/opt/devkitpro/devkitA64/bin:/opt/devkitpro/tools/bin:$PATH
-    make -f Makefile.switch -j$(nproc) \
-      NETWORK_DIAG=0 CURL_PROVIDER=moonlight CURL_VERIFY=0 \
-      CURL_VERBOSE=0 CURL_TIMEOUT_MS=30000
-  '
-```
-
-Real Nintendo Switch hardware remains the final compatibility target.
-
-## Credits And License
-
-LunarNX builds on [chiaki-ng](https://github.com/chiaki-ng/chiaki-ng), [libpeer](https://github.com/sepfy/libpeer), [Borealis](https://github.com/XITRIX/borealis), [FFmpeg](https://github.com/FFmpeg/FFmpeg), [libnx](https://github.com/switchbrew/libnx), [deko3d](https://github.com/devkitPro/deko3d), [Moonlight-Switch](https://github.com/XITRIX/Moonlight-Switch), and other projects listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Xbox and PlayStation protocol behavior and client workflows were also studied with [XStreaming](https://github.com/Geocld/XStreaming) and [PeaSyo](https://github.com/Geocld/PeaSyo); they are reference projects rather than bundled LunarNX runtime dependencies.
-
-Original LunarNX code outside the PlayStation module is available under the MIT License. PlayStation support links against chiaki-ng under AGPL-3.0. A combined binary containing the PlayStation path must be distributed under AGPL-3.0 terms with the complete corresponding source code and applicable dependency modifications available. See [LICENSE](LICENSE), [LICENSES/AGPL-3.0.txt](LICENSES/AGPL-3.0.txt), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-LunarNX is not affiliated with, authorized by, or endorsed by Microsoft, Xbox, Sony Interactive Entertainment, PlayStation, Nintendo, or the maintainers of the referenced projects. All product names and trademarks belong to their respective owners.
+- 文档索引：[`docs/README.zh-CN.md`](docs/README.zh-CN.md)
+- 从源码构建：[`docs/BUILDING.zh-CN.md`](docs/BUILDING.zh-CN.md)

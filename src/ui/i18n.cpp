@@ -88,15 +88,15 @@ bool writeConfig(cJSON* root) {
 
 std::string getConfiguredLanguage() {
     cJSON* root = readConfig();
-    if (!root) return "auto";
+    if (!root) return "zh-Hans";
 
-    std::string language = "auto";
+    std::string language = "zh-Hans";
     cJSON* value = cJSON_GetObjectItemCaseSensitive(root, "language");
     if (value && cJSON_IsString(value) && value->valuestring) {
         language = value->valuestring;
     }
     cJSON_Delete(root);
-    return isSupportedLanguage(language) ? language : "auto";
+    return isSupportedLanguage(language) ? language : "zh-Hans";
 }
 
 std::string getResolvedAppLocale() {

@@ -105,12 +105,12 @@ AuthActivity::AuthActivity(std::shared_ptr<app::StreamController> ctrl)
 
 brls::View* AuthActivity::createContentView() {
     const auto& p = uiPalette();
-    auto* root = new brls::Box(brls::Axis::ROW);
+    auto* root = new brls::Box(brls::Axis::COLUMN);
     root->setWidth(brls::Application::ORIGINAL_WINDOW_WIDTH);
     root->setHeight(brls::Application::ORIGINAL_WINDOW_HEIGHT);
-    root->setPadding(48, 56, 48, 56);
-    root->setBackgroundColor(p.background);
-    root->setAlignItems(brls::AlignItems::CENTER);
+    root->setPadding(24, 56, 22, 56);
+    root->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
+    root->setAlignItems(brls::AlignItems::STRETCH);
     root->registerAction(brls::getStr("lunarnx/auth/back_action"),
         brls::ControllerButton::BUTTON_B,
         [this](brls::View*) -> bool {
@@ -125,22 +125,54 @@ brls::View* AuthActivity::createContentView() {
             return true;
         });
 
+    auto* top_bar = new brls::Box(brls::Axis::ROW);
+    top_bar->setHeight(44);
+    top_bar->setAlignItems(brls::AlignItems::CENTER);
+    top_bar->setJustifyContent(brls::JustifyContent::SPACE_BETWEEN);
+
+    auto* brand = makeBrandWordmark(26);
+    brand->setGrow(1.0f);
+    top_bar->addView(brand);
+
+    auto* back_pill = new brls::Box(brls::Axis::ROW);
+    back_pill->setHeight(30);
+    back_pill->setPadding(0, 12, 0, 12);
+    back_pill->setAlignItems(brls::AlignItems::CENTER);
+    back_pill->setBackgroundColor(p.card);
+    back_pill->setCornerRadius(15);
+    auto* back_label = new brls::Label();
+    back_label->setText(std::string("B  ") +
+        brls::getStr("lunarnx/auth/back_action"));
+    back_label->setFontSize(12);
+    back_label->setTextColor(p.text_muted);
+    back_pill->addView(back_label);
+    top_bar->addView(back_pill);
+    root->addView(top_bar);
+
+    auto* panels = new brls::Box(brls::Axis::ROW);
+    panels->setHeight(620);
+    panels->setMarginTop(10);
+    panels->setAlignItems(brls::AlignItems::CENTER);
+    panels->setJustifyContent(brls::JustifyContent::CENTER);
+    root->addView(panels);
+
     auto* story = new brls::Box(brls::Axis::COLUMN);
     story->setWidth(480);
-    story->setHeight(624);
-    story->setPadding(38, 38, 38, 38);
-    story->setBackgroundColor(p.surface);
-    story->setBorderThickness(0);
-    story->setCornerRadius(0);
+    story->setHeight(620);
+    story->setPadding(34, 36, 34, 36);
+    story->setBackgroundColor(p.card);
+    story->setBorderThickness(1);
+    story->setBorderColor(p.border);
+    story->setCornerRadius(32);
 
-    auto* brand = new brls::Label();
-    brand->setText("LUNARNX");
-    brand->setFontSize(24);
-    brand->setTextColor(p.accent);
-    story->addView(brand);
+    auto* story_brand = new brls::Label();
+    story_brand->setText(brls::getStr("lunarnx/common/xbox_remote_play"));
+    story_brand->setFontSize(14);
+    story_brand->setTextColor(p.accent);
+    story->addView(story_brand);
 
     auto* headline = new brls::Label();
-    headline->setHeight(136);
+    headline->setHeight(146);
     headline->setText(brls::getStr("lunarnx/auth/tagline"));
     headline->setFontSize(43);
     headline->setTextColor(p.text);
@@ -178,26 +210,24 @@ brls::View* AuthActivity::createContentView() {
     };
     add_feature("01", brls::getStr("lunarnx/auth/feature_remote_title"),
                 brls::getStr("lunarnx/auth/feature_remote_detail"));
-    add_feature("02", brls::getStr("lunarnx/auth/feature_cloud_title"),
-                brls::getStr("lunarnx/auth/feature_cloud_detail"));
-    add_feature("03", brls::getStr("lunarnx/auth/feature_switch_title"),
+    add_feature("02", brls::getStr("lunarnx/auth/feature_switch_title"),
                 brls::getStr("lunarnx/auth/feature_switch_detail"));
 
     auto* privacy = makeMutedLabel(brls::getStr("lunarnx/auth/privacy"), 12);
     privacy->setGrow(1.0f);
     privacy->setVerticalAlign(brls::VerticalAlign::BOTTOM);
     story->addView(privacy);
-    root->addView(story);
+    panels->addView(story);
 
     auto* sign_in = new brls::Box(brls::Axis::COLUMN);
     sign_in->setWidth(660);
-    sign_in->setHeight(624);
+    sign_in->setHeight(620);
     sign_in->setMarginLeft(28);
     sign_in->setPadding(30, 36, 26, 36);
-    sign_in->setBackgroundColor(p.background);
+    sign_in->setBackgroundColor(p.card);
     sign_in->setBorderThickness(1);
     sign_in->setBorderColor(p.border);
-    sign_in->setCornerRadius(0);
+    sign_in->setCornerRadius(32);
 
     auto* eyebrow = new brls::Label();
     eyebrow->setText(brls::getStr("lunarnx/auth/sign_in"));
@@ -268,7 +298,7 @@ brls::View* AuthActivity::createContentView() {
     status_card->setBackgroundColor(p.card_muted);
     status_card->setBorderThickness(1);
     status_card->setBorderColor(p.border);
-    status_card->setCornerRadius(0);
+    status_card->setCornerRadius(16);
     auto* status_mark = new brls::Label();
     status_mark->setWidth(72);
     status_mark->setText(brls::getStr("lunarnx/common/status"));
@@ -320,15 +350,12 @@ brls::View* AuthActivity::createContentView() {
     });
     btn_row->addView(cancel_btn_);
     sign_in->addView(btn_row);
+    panels->addView(sign_in);
 
-    auto* footer = makeMutedLabel(brls::getStr("lunarnx/auth/footer_exit"), 12);
-    footer->setGrow(1.0f);
-    footer->setHorizontalAlign(brls::HorizontalAlign::RIGHT);
-    footer->setVerticalAlign(brls::VerticalAlign::BOTTOM);
-    sign_in->addView(footer);
-    root->addView(sign_in);
-
-    return makeAppFrame("Xbox", root);
+    auto* frame = makeAppFrame("Xbox", root);
+    frame->setHeaderVisibility(brls::Visibility::GONE);
+    frame->setFooterVisibility(brls::Visibility::GONE);
+    return frame;
 }
 
 void AuthActivity::onContentAvailable() {
@@ -523,7 +550,7 @@ void AuthActivity::beginAuthRequest() {
             if (!alive->load() || request_generation->load() != generation) return;
             if (start_btn) start_btn->setState(brls::ButtonState::ENABLED);
             if (cancel_btn) cancel_btn->setState(brls::ButtonState::DISABLED);
-            if (url_label) url_label->setText("sdmc:/switch/LunarNX/lunarnx.log");
+            if (url_label) url_label->setText("sdmc:/switch/xpgo/xpgo.log");
             if (code_label) code_label->setText("NETDIAG");
             if (status_label) status_label->setText(diag_summary);
         });

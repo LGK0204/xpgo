@@ -406,10 +406,10 @@ brls::View* StreamView::createContentView() {
     quick_menu_->setWidth(520);
     quick_menu_->setHeight(620);
     quick_menu_->setPadding(28, 32, 24, 32);
-    quick_menu_->setBackgroundColor(nvgRGBA(48, 48, 48, 248));
+    quick_menu_->setBackgroundColor(nvgRGBA(14, 16, 24, 235));
     quick_menu_->setBorderThickness(1);
     quick_menu_->setBorderColor(p.border);
-    quick_menu_->setCornerRadius(8);
+    quick_menu_->setCornerRadius(28);
     quick_menu_->setVisibility(brls::Visibility::GONE);
     quick_menu_->detach();
     quick_menu_->setDetachedPosition(
@@ -437,22 +437,23 @@ brls::View* StreamView::createContentView() {
     quick_menu_->addView(menu_hint);
 
     performance_button_ = new brls::Button();
-    performance_button_->setHeight(64);
+    performance_button_->setHeight(52);
     performance_button_->setStyle(&brls::BUTTONSTYLE_DEFAULT);
-    performance_button_->setCornerRadius(0);
-    performance_button_->setHighlightCornerRadius(3);
+    performance_button_->setCornerRadius(18);
+    performance_button_->setHighlightCornerRadius(20);
     performance_button_->registerClickAction([this](brls::View*) -> bool {
         performance_visible_ = !performance_visible_;
         updatePerformanceVisibility();
         return true;
     });
+    performance_button_->setMarginBottom(6);
     quick_menu_->addView(performance_button_);
 
     auto* settings_button = new brls::Button();
-    settings_button->setHeight(64);
+    settings_button->setHeight(52);
     settings_button->setStyle(&brls::BUTTONSTYLE_DEFAULT);
-    settings_button->setCornerRadius(0);
-    settings_button->setHighlightCornerRadius(3);
+    settings_button->setCornerRadius(18);
+    settings_button->setHighlightCornerRadius(20);
     settings_button->setText(
         brls::getStr("lunarnx/stream/menu_stream_settings"));
     settings_button->registerClickAction([this](brls::View*) -> bool {
@@ -471,13 +472,14 @@ brls::View* StreamView::createContentView() {
         }
         return true;
     });
+    settings_button->setMarginBottom(6);
     quick_menu_->addView(settings_button);
 
     auto* mapping_button = new brls::Button();
-    mapping_button->setHeight(64);
+    mapping_button->setHeight(52);
     mapping_button->setStyle(&brls::BUTTONSTYLE_DEFAULT);
-    mapping_button->setCornerRadius(0);
-    mapping_button->setHighlightCornerRadius(3);
+    mapping_button->setCornerRadius(18);
+    mapping_button->setHighlightCornerRadius(20);
     mapping_button->setText(brls::getStr("lunarnx/stream/menu_button_mapping"));
     mapping_button->registerClickAction([this](brls::View*) -> bool {
         child_activity_visible_ = true;
@@ -490,13 +492,14 @@ brls::View* StreamView::createContentView() {
             brls::TransitionAnimation::NONE);
         return true;
     });
+    mapping_button->setMarginBottom(6);
     quick_menu_->addView(mapping_button);
 
     auto* platform_button = new brls::Button();
-    platform_button->setHeight(64);
+    platform_button->setHeight(52);
     platform_button->setStyle(&brls::BUTTONSTYLE_DEFAULT);
-    platform_button->setCornerRadius(0);
-    platform_button->setHighlightCornerRadius(3);
+    platform_button->setCornerRadius(18);
+    platform_button->setHighlightCornerRadius(20);
     platform_button->setText(brls::getStr(
         runtime_->getStreamPlatform() == app::StreamPlatform::PlayStation
             ? "lunarnx/stream/menu_ps_button"
@@ -506,18 +509,20 @@ brls::View* StreamView::createContentView() {
         runtime_->requestPlatformHomeButton();
         return true;
     });
+    platform_button->setMarginBottom(6);
     quick_menu_->addView(platform_button);
 
     resume_button_ = new brls::Button();
-    resume_button_->setHeight(64);
+    resume_button_->setHeight(52);
     resume_button_->setStyle(&brls::BUTTONSTYLE_DEFAULT);
-    resume_button_->setCornerRadius(0);
-    resume_button_->setHighlightCornerRadius(3);
+    resume_button_->setCornerRadius(18);
+    resume_button_->setHighlightCornerRadius(20);
     resume_button_->setText(brls::getStr("lunarnx/stream/menu_resume"));
     resume_button_->registerClickAction([this](brls::View*) -> bool {
         setQuickMenuVisible(false);
         return true;
     });
+    resume_button_->setMarginBottom(6);
     quick_menu_->addView(resume_button_);
 
     auto* spacer = new brls::Box(brls::Axis::COLUMN);
@@ -525,15 +530,16 @@ brls::View* StreamView::createContentView() {
     quick_menu_->addView(spacer);
 
     disconnect_button_ = new brls::Button();
-    disconnect_button_->setHeight(64);
+    disconnect_button_->setHeight(52);
     disconnect_button_->setStyle(&brls::BUTTONSTYLE_BORDERED);
-    disconnect_button_->setCornerRadius(0);
-    disconnect_button_->setHighlightCornerRadius(3);
+    disconnect_button_->setCornerRadius(18);
+    disconnect_button_->setHighlightCornerRadius(20);
     disconnect_button_->setTextColor(p.error);
     disconnect_button_->registerClickAction([this](brls::View*) -> bool {
         handleQuickDisconnect();
         return true;
     });
+    disconnect_button_->setMarginBottom(6);
     quick_menu_->addView(disconnect_button_);
 
     auto* close_hint = new brls::Label();
@@ -551,7 +557,7 @@ brls::View* StreamView::createContentView() {
     confirm_box_->setBackgroundColor(p.stream_overlay);
     confirm_box_->setBorderThickness(1);
     confirm_box_->setBorderColor(p.accent);
-    confirm_box_->setCornerRadius(8);
+    confirm_box_->setCornerRadius(24);
     confirm_box_->setPadding(24, 20, 24, 20);
     confirm_box_->setWidth(420);
     confirm_box_->setHeight(110);
@@ -654,7 +660,7 @@ void StreamView::showStoppingOverlay() {
     stopping_card->setBackgroundColor(p.card);
     stopping_card->setBorderThickness(1);
     stopping_card->setBorderColor(p.accent);
-    stopping_card->setCornerRadius(8);
+    stopping_card->setCornerRadius(22);
     stopping_card->setAlignItems(brls::AlignItems::CENTER);
     stopping_card->setJustifyContent(brls::JustifyContent::CENTER);
 

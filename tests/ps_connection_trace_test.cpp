@@ -8,8 +8,8 @@
 
 int main() {
     namespace fs = std::filesystem;
-    fs::create_directories("sdmc:/switch/LunarNX");
-    const fs::path log_path = "sdmc:/switch/LunarNX/lunarnx.log";
+    fs::create_directories("sdmc:/switch/xpgo");
+    const fs::path log_path = "sdmc:/switch/xpgo/xpgo.log";
     fs::remove(log_path);
 
     lunar::ps::PsConnectionTrace trace("remote", "ps5");

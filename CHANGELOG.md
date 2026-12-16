@@ -1,3 +1,14 @@
+## 1.0.0 (2026-12-16)
+
+xpgo 1.0.0 is the first xpgo-branded build and is based on LunarNX 0.3.3.
+
+### Features
+
+* **ui:** new iOS 27 Liquid Glass interface, custom xpgo icon, and Simplified Chinese default
+* **scope:** host-only Xbox and PlayStation remote play, with the cloud entry removed
+* **diagnostics:** in-app network diagnostics for internet reachability and UDP mapping
+* **stability:** retained hardware decode, low-latency streaming, and connection recovery
+
 # Changelog
 
 Notable LunarNX changes are recorded here by the automated release workflow.

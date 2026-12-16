@@ -20,7 +20,7 @@ curl_verbose="${CURL_VERBOSE:-0}"
 curl_timeout_ms="${CURL_TIMEOUT_MS:-30000}"
 default_app_version="$(tr -d '[:space:]' < "$project_root/version.txt")"
 app_version="${APP_VERSION:-$default_app_version}"
-app_title="${APP_TITLE:-LunarNX}"
+app_title="${APP_TITLE:-xpgo}"
 git_commit="${GIT_COMMIT:-$(git -C "$project_root" rev-parse --short HEAD 2>/dev/null || echo unknown)}"
 dev_bridge_upload_token="${DEV_BRIDGE_UPLOAD_TOKEN:-}"
 if [ -z "${BUILD_JOBS:-}" ]; then
@@ -142,7 +142,7 @@ for crypto_member in aes_icm_mbedtls.o aes_gcm_mbedtls.o hmac_mbedtls.o; do
     fi
 done
 
-echo "Building LunarNX"
+echo "Building xpgo"
 make -C "$project_root" -f Makefile.switch clean
 make -C "$project_root" -f Makefile.switch -j"$build_jobs" \
     NETWORK_DIAG="$network_diag" \
@@ -160,8 +160,8 @@ make -C "$project_root" -f Makefile.switch -j"$build_jobs" \
     GIT_COMMIT="$git_commit" \
     DEV_BRIDGE_UPLOAD_TOKEN="$dev_bridge_upload_token"
 
-ls -lh "$project_root/build/switch/LunarNX.nro"
-aarch64-none-elf-nm "$project_root/build/switch/LunarNX.elf" | \
+ls -lh "$project_root/build/switch/xpgo.nro"
+aarch64-none-elf-nm "$project_root/build/switch/xpgo.elf" | \
     grep -E "__appInit|userAppInit"
-aarch64-none-elf-readelf -S "$project_root/build/switch/LunarNX.elf" | \
+aarch64-none-elf-readelf -S "$project_root/build/switch/xpgo.elf" | \
     grep -E "rel[ar]|init_array|fini_array"

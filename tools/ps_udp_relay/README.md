@@ -65,6 +65,6 @@ python3 tools/ps_udp_relay/udp_echo_probe.py \
   --port 48000
 ```
 
-Build `LunarNXNetProbe.nro` with matching `NETPROBE_UDP_HOST` and
+Build `xpgoNetProbe.nro` with matching `NETPROBE_UDP_HOST` and
 `NETPROBE_UDP_PORT` values. The log is written to
-`sdmc:/switch/LunarNXNetProbe/netprobe.log`.
+`sdmc:/switch/xpgoNetProbe/netprobe.log`.

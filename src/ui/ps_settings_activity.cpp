@@ -94,7 +94,7 @@ PsSettingsActivity::PsSettingsActivity(PsSettingsSnapshot settings, CompletionCa
 brls::View* PsSettingsActivity::createContentView() {
     const auto& p = uiPalette();
     auto* scroll = new brls::ScrollingFrame();
-    scroll->setBackgroundColor(p.background);
+    scroll->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->registerAction(brls::getStr("lunarnx/settings/back_action"), brls::ControllerButton::BUTTON_B,
         [this](brls::View*) -> bool { closeSettings(); return true; });
     auto* root = new brls::Box(brls::Axis::COLUMN);

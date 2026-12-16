@@ -66,4 +66,4 @@ python3 tests/chiaki_switch_abi_test.py
 ```
 
 Do not copy only `libchiaki.a` or only the headers. Both are an ABI unit.
-The Switch link runs this ABI check again before producing `LunarNX.elf`.
+The Switch link runs this ABI check again before producing `xpgo.elf`.

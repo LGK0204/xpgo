@@ -61,8 +61,8 @@
 
 namespace {
 
-constexpr const char* LOG_DIR = "sdmc:/switch/LunarNXNetProbe";
-constexpr const char* LOG_PATH = "sdmc:/switch/LunarNXNetProbe/netprobe.log";
+constexpr const char* LOG_DIR = "sdmc:/switch/xpgoNetProbe";
+constexpr const char* LOG_PATH = "sdmc:/switch/xpgoNetProbe/netprobe.log";
 
 struct Probe {
     const char* name;
@@ -564,7 +564,7 @@ void runRawHttpProbe(const char* name, const char* host, const char* port,
     request += http_version;
     request += "\r\nHost: ";
     request += host;
-    request += "\r\nUser-Agent: LunarNXNetProbe\r\nAccept: */*\r\nConnection: close\r\n\r\n";
+    request += "\r\nUser-Agent: xpgoNetProbe\r\nAccept: */*\r\nConnection: close\r\n\r\n";
 
     const ssize_t sent = send(fd, request.data(), request.size(), 0);
     std::vector<char> buffer(recv_buffer_size + 1, 0);
@@ -599,7 +599,7 @@ int main(int argc, char* argv[]) {
     ensureLogDir();
     std::remove(LOG_PATH);
 
-    logLine("[probe] LunarNXNetProbe start");
+    logLine("[probe] xpgoNetProbe start");
     logLine("[probe] applet_type=%d", static_cast<int>(appletGetAppletType()));
 
     runUdpEchoProbe();

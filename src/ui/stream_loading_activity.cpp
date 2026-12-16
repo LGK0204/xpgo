@@ -69,7 +69,7 @@ brls::View* StreamLoadingActivity::createContentView() {
     root->setWidth(brls::Application::ORIGINAL_WINDOW_WIDTH);
     root->setHeight(brls::Application::ORIGINAL_WINDOW_HEIGHT);
     root->setPadding(30, 48, 24, 48);
-    root->setBackgroundColor(nvgRGB(16, 16, 16));
+    root->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     root->setFocusable(true);
     root->setHideHighlight(true);
 
@@ -118,11 +118,7 @@ brls::View* StreamLoadingActivity::createContentView() {
     header->setHeight(58);
     header->setAlignItems(brls::AlignItems::CENTER);
 
-    auto* brand = new brls::Label();
-    brand->setText("LUNARNX");
-    brand->setFontSize(26);
-    brand->setTextColor(p.accent);
-    brand->setVerticalAlign(brls::VerticalAlign::CENTER);
+    auto* brand = makeBrandWordmark(26);
     header->addView(brand);
 
     auto* product = new brls::Label();
@@ -149,7 +145,7 @@ brls::View* StreamLoadingActivity::createContentView() {
     loading_card_->setBackgroundColor(p.card);
     loading_card_->setBorderThickness(1);
     loading_card_->setBorderColor(p.border);
-    loading_card_->setCornerRadius(8);
+    loading_card_->setCornerRadius(22);
     loading_card_->setAlignItems(brls::AlignItems::CENTER);
 
     auto* eyebrow = new brls::Label();
@@ -225,7 +221,7 @@ brls::View* StreamLoadingActivity::createContentView() {
     error_card_->setBackgroundColor(p.card);
     error_card_->setBorderThickness(1);
     error_card_->setBorderColor(p.border);
-    error_card_->setCornerRadius(8);
+    error_card_->setCornerRadius(22);
     error_card_->setAlignItems(brls::AlignItems::CENTER);
     error_card_->setVisibility(brls::Visibility::GONE);
 
@@ -288,7 +284,10 @@ brls::View* StreamLoadingActivity::createContentView() {
     footer_->setVerticalAlign(brls::VerticalAlign::CENTER);
     root->addView(footer_);
 
-    return root;
+    auto* frame = makeAppFrame("xpgo", root);
+    frame->setHeaderVisibility(brls::Visibility::GONE);
+    frame->setFooterVisibility(brls::Visibility::GONE);
+    return frame;
 }
 
 void StreamLoadingActivity::onContentAvailable() {

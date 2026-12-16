@@ -38,9 +38,9 @@ constexpr auto kVideoBackend = static_cast<lunar::stream::VideoBackend>(
     LUNARNX_PSMEDIA_BACKEND);
 
 constexpr const char* kFixturePath =
-    "sdmc:/switch/LunarNX/ps_media_replay.mp4";
+    "sdmc:/switch/xpgo/ps_media_replay.mp4";
 constexpr const char* kResultPath =
-    "sdmc:/switch/LunarNX/ps_media_replay.log";
+    "sdmc:/switch/xpgo/ps_media_replay.log";
 
 void writeResult(const char* status, const char* format, ...) {
     FILE* output = std::fopen(kResultPath, "a");

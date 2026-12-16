@@ -51,7 +51,7 @@ and Audren implementations. The default software backend establishes a simulator
 baseline without invoking Ryubing's NVDEC emulation. Use
 `PSMEDIA_BACKEND=copyout` or `PSMEDIA_BACKEND=zerocopy` to test the production
 hardware decoder path; each backend has an isolated build directory. Results are written to
-`sdmc:/switch/LunarNX/ps_media_replay.log`.
+`sdmc:/switch/xpgo/ps_media_replay.log`.
 
 PLC, one reported video loss, and a complete pipeline restart are injected
 automatically at 2, 3, and 5 seconds. The 12-second result gate only passes if
@@ -119,10 +119,10 @@ docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work \
 
 Copy `mock_config.json` and `ps_media_replay.mp4` into the simulator's
 `sdcard/switch/LunarNX` directory, then run
-`build/switch-psmock/LunarNX.nro`. No input is required. The activity creates a
+`build/switch-psmock/xpgo.nro`. No input is required. The activity creates a
 controller, waits for decoded video and audio, stops and destroys it, and then
 repeats the complete cycle. The result is written to
-`sdmc:/switch/LunarNX/ps_mock_lifecycle.log`; success ends with:
+`sdmc:/switch/xpgo/ps_mock_lifecycle.log`; success ends with:
 
 ```text
 status=PASS rounds=2 reconnect=ok

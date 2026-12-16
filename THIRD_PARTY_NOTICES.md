@@ -1,5 +1,11 @@
 # Third-Party Notices
 
+> **xpgo note:** xpgo is a modified derivative of LunarNX 0.3.3. This inventory
+> is inherited from the upstream project and remains applicable. xpgo's combined
+> Switch binary links the chiaki-ng PlayStation path and is therefore distributed
+> under AGPL-3.0 terms. xpgo-specific source and build changes are documented in
+> the repository history, README.md, and docs/BUILDING.zh-CN.md.
+
 LunarNX includes, links against, or derives implementation guidance from
 third-party open-source projects. Each component remains subject to its own
 license; the LunarNX MIT license does not replace those terms.
@@ -34,7 +40,7 @@ checksums are pinned in `tools/ffmpeg_switch_build/build_in_docker.sh`.
 ## Binary distribution warning
 
 The current Switch FFmpeg build script passes `--enable-gpl` and
-`--enable-version3`. Anyone distributing a linked `LunarNX.nro` must determine
+`--enable-version3`. Anyone distributing a linked `xpgo.nro` must determine
 the resulting license for that exact build and satisfy the corresponding
 source-code, notice, relinking, and license-copy obligations for every linked
 component. A GitHub source release alone does not automatically satisfy the

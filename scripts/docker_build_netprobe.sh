@@ -43,5 +43,5 @@ make -f Makefile.switch.netprobe -j$(nproc) \
     NETPROBE_LOCAL_HOST="$NETPROBE_LOCAL_HOST" \
     NETPROBE_LOCAL_PORT="$NETPROBE_LOCAL_PORT"
 
-ls -lh /work/build/switch-netprobe/LunarNXNetProbe.nro
+ls -lh /work/build/switch-netprobe/xpgoNetProbe.nro
 '

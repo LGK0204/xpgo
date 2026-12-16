@@ -17,7 +17,7 @@ namespace lunar::tools {
 namespace {
 
 constexpr const char* kResultPath =
-    "sdmc:/switch/LunarNX/ps_mock_lifecycle.log";
+    "sdmc:/switch/xpgo/ps_mock_lifecycle.log";
 
 void writeResult(const char* status, const std::string& detail) {
     FILE* output = std::fopen(kResultPath, "a");

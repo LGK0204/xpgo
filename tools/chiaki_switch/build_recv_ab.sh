@@ -21,11 +21,11 @@ make -f Makefile.switch -j$(nproc) \
     NETWORK_DIAG=0 CURL_PROVIDER=moonlight CURL_VERIFY=0 \
     CURL_VERBOSE=0 CURL_TIMEOUT_MS=30000
 '
-    cp "$ROOT/build/switch/LunarNX.nro" "$OUT/$name"
+    cp "$ROOT/build/switch/xpgo.nro" "$OUT/$name"
     shasum -a 256 "$OUT/$name"
 }
 
-build_variant 0 LunarNX-chiaki-recv-control.nro
-build_variant 1 LunarNX-chiaki-recv-optimized.nro
+build_variant 0 xpgo-chiaki-recv-control.nro
+build_variant 1 xpgo-chiaki-recv-optimized.nro
 
 echo "A/B artifacts written to $OUT"

@@ -29,7 +29,7 @@ void appendMockReplayConsole(std::vector<ps::PsConsole>& hosts) {
     ps::PsConsole mock;
     mock.stable_id = "mock-replay";
     mock.server_mac = "000000000000";
-    mock.nickname = "LunarNX Mock PS5";
+    mock.nickname = "xpgo Mock PS5";
     mock.target = 1000100;
     mock.local = ps::PsLocalEndpoint{
         "mock-replay", 0, ps::PsConsoleState::Ready, true};
@@ -466,7 +466,7 @@ PsActivity::~PsActivity() {
 brls::View* PsActivity::createContentView() {
     const auto& p = uiPalette();
     auto* workspace = new brls::Box(brls::Axis::ROW);
-    workspace->setBackgroundColor(p.background);
+    workspace->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     workspace->registerAction(brls::getStr("lunarnx/common/back"),
         brls::ControllerButton::BUTTON_B,
         [this](brls::View*) -> bool {
@@ -478,12 +478,16 @@ brls::View* PsActivity::createContentView() {
 
     auto* sidebar = new brls::Box(brls::Axis::COLUMN);
     sidebar->setWidth(250);
-    sidebar->setPadding(24, 18, 24, 18);
+    sidebar->setPadding(18, 16, 18, 16);
     sidebar->setBackgroundColor(p.surface);
-    auto* wordmark = new brls::Label();
-    wordmark->setText("LUNARNX");
-    wordmark->setFontSize(23);
-    wordmark->setTextColor(p.accent);
+    sidebar->setMarginTop(12);
+    sidebar->setMarginBottom(12);
+    sidebar->setMarginLeft(12);
+    sidebar->setMarginRight(10);
+    sidebar->setCornerRadius(24);
+    sidebar->setBorderThickness(1);
+    sidebar->setBorderColor(p.border);
+    auto* wordmark = makeBrandWordmark(24);
     wordmark->setHeight(58);
     sidebar->addView(wordmark);
 
@@ -565,12 +569,12 @@ brls::View* PsActivity::createContentView() {
 
     auto* scroll = new brls::ScrollingFrame();
     scroll->setGrow(1.0f);
-    scroll->setBackgroundColor(p.background);
+    scroll->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setScrollingBehavior(brls::ScrollingBehavior::CENTERED);
 
     auto* root = new brls::Box(brls::Axis::COLUMN);
     root->setPadding(24, 42, 36, 42);
-    root->setBackgroundColor(p.background);
+    root->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
 
     remote_actions_ = new brls::Box(brls::Axis::COLUMN);
     auto* remote_header = new brls::Box(brls::Axis::ROW);

@@ -76,7 +76,7 @@ ButtonMappingActivity::~ButtonMappingActivity() {
 brls::View* ButtonMappingActivity::createContentView() {
     const auto& p = uiPalette();
     auto* root = new CapturePollingBox([this]() { pollCaptureInput(); });
-    root->setBackgroundColor(p.background);
+    root->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     root->setFocusable(true);
     root->setHideHighlight(true);
     root->registerAction(brls::getStr("lunarnx/settings/back_action"),
@@ -93,7 +93,7 @@ brls::View* ButtonMappingActivity::createContentView() {
 
     auto* scroll = new brls::ScrollingFrame();
     scroll->setGrow(1.0f);
-    scroll->setBackgroundColor(p.background);
+    scroll->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setScrollingBehavior(brls::ScrollingBehavior::CENTERED);
     mapping_content_->addView(scroll);
 

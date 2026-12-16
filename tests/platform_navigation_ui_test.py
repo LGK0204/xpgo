@@ -26,9 +26,11 @@ def main():
             "setImageFromRes" in platform,
             "platform selection must use whole-focus branded platform tiles")
     require("makeAppFrame" in platform and
-            "workspace->setPadding(28, 48, 24, 48)" in platform and
-            "makeSidebarButton" not in platform,
-            "platform selection must use the centered sidebar-free Stitch layout")
+            "workspace->setPadding(24, 48, 20, 48)" in platform and
+            "makeSidebarButton" not in platform and
+            "setHeaderVisibility(brls::Visibility::GONE)" in platform and
+            "makeBrandWordmark" in platform,
+            "platform selection must use the full-bleed liquid-glass home layout")
     require("BUTTON_X" in platform and "BUTTON_Y" in platform,
             "settings and About must remain reachable through controller actions")
     require("new StreamSettingsActivity(nullptr, loadStreamSettings(), {}," in platform and
@@ -56,9 +58,9 @@ def main():
     require("openBrowserDiagnostic" not in platform and
             "https://www.baidu.com" not in platform and
             "new DevToolsActivity" not in platform and
-            'lunarnx/about/home_entry_title' in platform and
-            "new AboutActivity" in platform,
-            "platform home must replace development tools with the About entry")
+            "new AboutActivity" in platform and
+            "lunarnx/platform/home_title" in platform,
+            "platform home must keep the private diagnostic tools out while exposing About")
 
     print("Platform navigation UI tests passed")
 

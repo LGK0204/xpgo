@@ -95,6 +95,8 @@ std::vector<ReleaseEntry> loadGeneratedReleases() {
 
 std::string localizedReleaseTitle(const std::string& version,
                                   const std::string& fallback) {
+    if (version == "1.0.0")
+        return brls::getStr("lunarnx/about/release_100_title");
     if (version == "0.3.0")
         return brls::getStr("lunarnx/about/release_030_title");
     if (version == "0.2.0")
@@ -106,6 +108,8 @@ std::string localizedReleaseTitle(const std::string& version,
 
 std::string localizedReleaseNotes(const std::string& version,
                                   const std::string& fallback) {
+    if (version == "1.0.0")
+        return brls::getStr("lunarnx/about/release_100_notes");
     if (version == "0.3.0")
         return brls::getStr("lunarnx/about/release_030_notes");
     if (version == "0.2.0")
@@ -146,7 +150,7 @@ brls::Box* makeProjectLink(const std::string& eyebrow,
     card->setHeight(48);
     card->setPadding(5, 12, 5, 12);
     card->setBackgroundColor(p.surface_alt);
-    card->setCornerRadius(8);
+    card->setCornerRadius(14);
     if (add_margin) card->setMarginLeft(8);
 
     auto* label = makeLabel(eyebrow, 11, p.accent);
@@ -201,8 +205,8 @@ brls::Button* makeReleaseCard(const std::string& title,
     card->setBackgroundColor(p.card);
     card->setBorderThickness(1);
     card->setBorderColor(p.border);
-    card->setCornerRadius(10);
-    card->setHighlightCornerRadius(12);
+    card->setCornerRadius(20);
+    card->setHighlightCornerRadius(22);
 
     auto* accent = new brls::Box();
     accent->setWidth(5);
@@ -276,7 +280,7 @@ brls::Box* makePaymentCard(const std::string& title,
         image->setMarginTop(10);
         image->setScalingType(brls::ImageScalingType::FIT);
         image->setInterpolation(brls::ImageInterpolation::NEAREST);
-        image->setCornerRadius(8);
+        image->setCornerRadius(16);
         image->setImageFromRes(resource);
         card->addView(image);
     } else {
@@ -384,26 +388,26 @@ brls::View* AboutActivity::createContentView() {
     const auto& p = uiPalette();
     auto* workspace = new brls::Box(brls::Axis::COLUMN);
     workspace->setPadding(10, 48, 14, 48);
-    workspace->setBackgroundColor(p.background);
+    workspace->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     workspace->registerAction(brls::getStr("lunarnx/about/previous_tab"),
         brls::ControllerButton::BUTTON_LB,
         [this](brls::View*) -> bool {
             const int current = static_cast<int>(selected_tab_);
-            selectTab(static_cast<Tab>((current + 3) % 4), true);
+            selectTab(static_cast<Tab>((current + 1) % 2), true);
             return true;
         });
     workspace->registerAction(brls::getStr("lunarnx/about/next_tab"),
         brls::ControllerButton::BUTTON_RB,
         [this](brls::View*) -> bool {
             const int current = static_cast<int>(selected_tab_);
-            selectTab(static_cast<Tab>((current + 1) % 4), true);
+            selectTab(static_cast<Tab>((current + 1) % 2), true);
             return true;
         });
 
     auto* identity = new brls::Box(brls::Axis::ROW);
     identity->setHeight(64);
     identity->setAlignItems(brls::AlignItems::CENTER);
-    auto* logo = makeLabel("LN", 16, p.accent);
+    auto* logo = makeLabel("xp", 16, p.accent);
     logo->setWidth(44);
     logo->setHeight(44);
     logo->setBackgroundColor(p.accent_soft);
@@ -415,7 +419,7 @@ brls::View* AboutActivity::createContentView() {
     auto* identity_copy = new brls::Box(brls::Axis::COLUMN);
     identity_copy->setGrow(1.0f);
     identity_copy->setPadding(5, 16, 5, 16);
-    auto* product = makeLabel("LunarNX", 22, p.text);
+    auto* product = makeLabel("xpgo", 22, p.text);
     product->setHeight(28);
     identity_copy->addView(product);
     auto* subtitle = makeMutedLabel(
@@ -440,8 +444,6 @@ brls::View* AboutActivity::createContentView() {
     tabs->setAlignItems(brls::AlignItems::CENTER);
     tab_project_ = makeTabButton(brls::getStr("lunarnx/about/tab_project"));
     tab_changelog_ = makeTabButton(brls::getStr("lunarnx/about/tab_changelog"));
-    tab_community_ = makeTabButton(brls::getStr("lunarnx/about/tab_community"));
-    tab_support_ = makeTabButton(brls::getStr("lunarnx/about/tab_support"));
     tab_project_->registerClickAction([this](brls::View*) -> bool {
         selectTab(Tab::Project, false);
         return true;
@@ -450,21 +452,9 @@ brls::View* AboutActivity::createContentView() {
         selectTab(Tab::Changelog, false);
         return true;
     });
-    tab_community_->registerClickAction([this](brls::View*) -> bool {
-        selectTab(Tab::Community, false);
-        return true;
-    });
-    tab_support_->registerClickAction([this](brls::View*) -> bool {
-        selectTab(Tab::Support, false);
-        return true;
-    });
     tabs->addView(tab_project_);
     tab_changelog_->setMarginLeft(8);
     tabs->addView(tab_changelog_);
-    tab_community_->setMarginLeft(8);
-    tabs->addView(tab_community_);
-    tab_support_->setMarginLeft(8);
-    tabs->addView(tab_support_);
     workspace->addView(tabs);
 
     content_ = new brls::Box(brls::Axis::COLUMN);
@@ -481,8 +471,8 @@ brls::Button* AboutActivity::makeTabButton(const std::string& label) {
     button->setStyle(&brls::BUTTONSTYLE_BORDERLESS);
     button->setGrow(1.0f);
     button->setHeight(38);
-    button->setCornerRadius(8);
-    button->setHighlightCornerRadius(10);
+    button->setCornerRadius(19);
+    button->setHighlightCornerRadius(21);
     button->setFontSize(14);
     return button;
 }
@@ -595,9 +585,6 @@ brls::View* AboutActivity::makeProjectTab() {
     auto* badges = new brls::Box(brls::Axis::ROW);
     badges->setHeight(26);
     badges->addView(makeBadge("Xbox"));
-    auto* cloud = makeBadge("xCloud");
-    cloud->setMarginLeft(6);
-    badges->addView(cloud);
     auto* playstation = makeBadge("PS4 / PS5");
     playstation->setMarginLeft(6);
     badges->addView(playstation);
@@ -666,7 +653,7 @@ brls::View* AboutActivity::makeChangelogTab() {
     const auto& p = uiPalette();
     auto* scroll = new brls::ScrollingFrame();
     scroll->setGrow(1.0f);
-    scroll->setBackgroundColor(p.background);
+    scroll->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
     scroll->setScrollingBehavior(brls::ScrollingBehavior::CENTERED);
     scroll->setScrollingIndicatorVisible(false);
 

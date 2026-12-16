@@ -82,7 +82,7 @@ int main(int argc, char* argv[]) {
     lunar::diagnosticLog("main", "borealis init done");
     lunar::ui::installLunarTheme();
     lunar::diagnosticLog("main", "createWindow begin");
-    brls::Application::createWindow("LunarNX");
+    brls::Application::createWindow("xpgo");
     brls::Application::getPlatform()->setThemeVariant(brls::ThemeVariant::DARK);
     brls::Application::setGlobalQuit(false);
     brls::Application::setFPSStatus(false);
@@ -121,8 +121,8 @@ int main(int argc, char* argv[]) {
 #else
 #include <cstdio>
 int main(int argc, char* argv[]) {
-    printf("[LunarNX] Desktop test mode\n");
-    printf("  Run: ./build/pc/LunarNX_Test <command>\n");
+    printf("[xpgo] Desktop test mode\n");
+    printf("  Run: ./build/pc/xpgo_Test <command>\n");
     return 0;
 }
 #endif

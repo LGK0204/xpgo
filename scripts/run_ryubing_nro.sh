@@ -3,15 +3,15 @@
 #
 # Default behavior intentionally discards Ryubing stdout/stderr. Ryubing can
 # spam non-fatal HLE warnings fast enough to create multi-GB logs. Use the
-# app's own SD log for LunarNX diagnostics:
-#   $RYUJINX_DATA/sdcard/switch/LunarNX/lunarnx.log
+# app's own SD log for xpgo diagnostics:
+#   $RYUJINX_DATA/sdcard/switch/xpgo/xpgo.log
 #
 # Usage:
 #   ./scripts/run_ryubing_nro.sh [path/to/name.nro]
 #
 # Optional:
-#   RYUBING_LOG_MODE=filtered ./scripts/run_ryubing_nro.sh build/switch/LunarNX.nro
-#   RYUBING_LOG_MODE=raw      ./scripts/run_ryubing_nro.sh build/switch/LunarNX.nro
+#   RYUBING_LOG_MODE=filtered ./scripts/run_ryubing_nro.sh build/switch/xpgo.nro
+#   RYUBING_LOG_MODE=raw      ./scripts/run_ryubing_nro.sh build/switch/xpgo.nro
 
 set -e
 
@@ -21,7 +21,7 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 RYUBING="${RYUBING:-/tmp/ryubing-canary-complete-1.3.333/Ryujinx.app/Contents/MacOS/Ryujinx}"
 RYUJINX_DATA="${RYUJINX_DATA:-$HOME/work/self/ryujinx-data}"
 RYUBING_LOG_MODE="${RYUBING_LOG_MODE:-discard}"
-NRO="${1:-$PROJECT_DIR/build/switch/LunarNX.nro}"
+NRO="${1:-$PROJECT_DIR/build/switch/xpgo.nro}"
 
 if [ ! -x "$RYUBING" ]; then
     echo "FATAL: Ryubing executable not found or not executable: $RYUBING" >&2
@@ -57,7 +57,7 @@ echo "Ryubing:  $RYUBING"
 echo "Data dir: $RYUJINX_DATA"
 echo "NRO:      $NRO"
 echo "Log mode: $RYUBING_LOG_MODE"
-echo "App log:  $RYUJINX_DATA/sdcard/switch/LunarNX/lunarnx.log"
+echo "App log:  $RYUJINX_DATA/sdcard/switch/xpgo/xpgo.log"
 
 case "$RYUBING_LOG_MODE" in
     discard)

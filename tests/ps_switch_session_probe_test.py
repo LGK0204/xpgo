@@ -19,9 +19,9 @@ require("src/tools/switch_ps_session_probe.c" not in MAKEFILE,
         "obsolete session-init-only probe must not be built")
 require("#ifdef __SWITCH__" in SOURCE,
         "full-flow probe must provide a Switch entry path")
-require('sdmc:/switch/LunarNX/psn_token.json' in SOURCE,
+require('sdmc:/switch/xpgo/psn_token.json' in SOURCE,
         "Switch probe must load the existing PSN token")
-require('sdmc:/switch/LunarNX/config.json' in SOURCE,
+require('sdmc:/switch/xpgo/config.json' in SOURCE,
         "Switch probe must load the emulator network profile")
 require('"ps_network_profile"' in SOURCE and '"ryubing"' in SOURCE,
         "Switch probe must refuse relay mode outside the Ryubing profile")

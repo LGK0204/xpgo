@@ -28,7 +28,7 @@ namespace lunar::ps {
 namespace {
 
 constexpr const char* kFixturePath =
-    "sdmc:/switch/LunarNX/ps_media_replay.mp4";
+    "sdmc:/switch/xpgo/ps_media_replay.mp4";
 
 struct Demuxer {
     AVFormatContext* format = nullptr;

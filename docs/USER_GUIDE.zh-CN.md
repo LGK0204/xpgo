@@ -1,3 +1,5 @@
+> 说明：本文是 LunarNX 上游遗留的用户指南，其中关于 Xbox Cloud Gaming、旧品牌与旧路径的内容可能不适用于 xpgo。xpgo 请以仓库根目录 `README.md` 和 `docs/README.zh-CN.md` 中的新文档为准。
+
 # LunarNX 新手安装与使用指南
 
 这份说明适合第一次使用 LunarNX 的用户。LunarNX 不会把 Xbox 或

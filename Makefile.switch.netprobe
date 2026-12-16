@@ -28,14 +28,14 @@ COMMON_FLAGS = $(ARCH) -ffunction-sections -fdata-sections -D__SWITCH__ -DCURL_S
     -DLUNARNX_NETPROBE_UDP_SEQUENTIAL=$(NETPROBE_UDP_SEQUENTIAL) -DLUNARNX_NETPROBE_UDP_BURST=$(NETPROBE_UDP_BURST)
 CFLAGS = $(COMMON_FLAGS)
 CXXFLAGS = $(COMMON_FLAGS) -std=gnu++17
-LDFLAGS = -specs=$(LIBNX)/switch.specs -g $(ARCH) -Wl,-Map,$(BUILD)/LunarNXNetProbe.map
+LDFLAGS = -specs=$(LIBNX)/switch.specs -g $(ARCH) -Wl,-Map,$(BUILD)/xpgoNetProbe.map
 INCDIRS = -I$(LIBNX)/include -I$(PORTLIBS)/include
 LIBDIRS = -L$(PORTLIBS)/lib -L$(LIBNX)/lib
 LIBS = -Wl,--start-group -lcurl -lz -lnx -Wl,--end-group
 
 BUILD = build/switch-netprobe
-TARGET = $(BUILD)/LunarNXNetProbe.nro
-ELF = $(BUILD)/LunarNXNetProbe.elf
+TARGET = $(BUILD)/xpgoNetProbe.nro
+ELF = $(BUILD)/xpgoNetProbe.elf
 ROMFS = $(BUILD)/romfs
 OBJS = \
     $(BUILD)/src/tools/switch_netprobe.o \
@@ -47,8 +47,8 @@ all: $(TARGET)
 	@echo "=== Switch NetProbe Build Complete ===" && ls -lh $(TARGET)
 
 $(TARGET): $(ELF) $(ROMFS)/.keep
-	$(OBJCOPY) -O binary $< $(BUILD)/LunarNXNetProbe.bin
-	$(NACP) --create LunarNXNetProbe "thinkzhou" 0.1.0 $(BUILD)/nacp.tmp
+	$(OBJCOPY) -O binary $< $(BUILD)/xpgoNetProbe.bin
+	$(NACP) --create xpgoNetProbe "thinkzhou" 0.1.0 $(BUILD)/nacp.tmp
 	$(ELF2NRO) $< $@ --nacp=$(BUILD)/nacp.tmp --romfsdir=$(ROMFS)
 
 $(ELF): $(OBJS)

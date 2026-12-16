@@ -16,10 +16,10 @@ def require(condition, message):
         raise SystemExit(f"FAIL: {message}")
 
 
-require('makeLabel("LunarNX"' in ABOUT and
+require('makeLabel("xpgo"' in ABOUT and
         'makeLabel("v" LUNARNX_VERSION' in ABOUT and
         'makeAppFrame(brls::getStr("lunarnx/common/about"), workspace)' in ABOUT,
-        "About page must retain a compact LunarNX identity and shared frame")
+        "About page must retain a compact xpgo identity and shared frame")
 require("Tab::Project" in ABOUT and "Tab::Changelog" in ABOUT and
         "Tab::Community" in ABOUT and "Tab::Support" in ABOUT and
         "BUTTON_LB" in ABOUT and
@@ -67,9 +67,10 @@ require(QQ_GROUP_IMAGE.is_file() and
         QQ_GROUP_IMAGE.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"),
         "QQ group image must be bundled as a PNG resource")
 require("new DevToolsActivity" not in PLATFORM and
-        "lunarnx/about/home_entry_title" in PLATFORM and
-        "new AboutActivity" in PLATFORM,
-        "platform home must replace the development-tools tile with About")
+        "lunarnx/platform/home_title" in PLATFORM and
+        "new AboutActivity" in PLATFORM and
+        "BUTTON_Y" in PLATFORM,
+        "platform home must keep development tools private and keep About reachable through controller actions")
 require("lunarnx/common/about" in MAIN,
         "Xbox page About button must remain localized")
 

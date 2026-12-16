@@ -47,7 +47,7 @@ index 466d0c6..4e1694a 100644
  static void sctp_debug_log(const char* format, ...) {
 +#if SCTP_ENABLE_DEBUG_LOGS
  #ifdef __SWITCH__
-   const char* path = "sdmc:/switch/LunarNX/lunarnx.log";
+   const char* path = "sdmc:/switch/xpgo/xpgo.log";
  #else
 @@ -28,6 +33,9 @@ static void sctp_debug_log(const char* format, ...) {
    va_end(args);

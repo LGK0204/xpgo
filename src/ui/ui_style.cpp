@@ -8,37 +8,55 @@ namespace lunar::ui {
 namespace {
 
 const UiPalette kDarkPalette{
-    .background = nvgRGB(27, 30, 35),
-    .surface = nvgRGB(35, 39, 46),
-    .surface_alt = nvgRGB(48, 54, 63),
-    .card = nvgRGB(38, 43, 50),
-    .card_muted = nvgRGB(48, 54, 63),
-    .accent = nvgRGB(0, 217, 195),
-    .accent_soft = nvgRGBA(14, 46, 43, 220),
-    .text = nvgRGB(244, 246, 248),
-    .text_muted = nvgRGB(154, 163, 173),
-    .border = nvgRGB(58, 65, 75),
-    .success = nvgRGB(76, 195, 138),
-    .warning = nvgRGB(224, 169, 75),
-    .error = nvgRGB(229, 96, 90),
-    .stream_overlay = nvgRGBA(16, 16, 16, 238),
+    .background = nvgRGB(7, 9, 15),
+    .backdrop_top = nvgRGB(13, 20, 35),
+    .backdrop_bottom = nvgRGB(4, 6, 12),
+    .surface = nvgRGBA(17, 22, 34, 212),
+    .surface_alt = nvgRGBA(255, 255, 255, 24),
+    .card = nvgRGBA(255, 255, 255, 20),
+    .card_muted = nvgRGBA(255, 255, 255, 13),
+    .accent = nvgRGB(100, 210, 255),
+    .accent_soft = nvgRGBA(100, 210, 255, 44),
+    .primary = nvgRGB(10, 132, 255),
+    .primary_soft = nvgRGBA(10, 132, 255, 70),
+    .text = nvgRGB(245, 245, 247),
+    .text_muted = nvgRGBA(235, 235, 245, 150),
+    .border = nvgRGBA(255, 255, 255, 52),
+    .success = nvgRGB(48, 209, 88),
+    .warning = nvgRGB(255, 159, 10),
+    .error = nvgRGB(255, 69, 58),
+    .stream_overlay = nvgRGBA(8, 9, 13, 205),
+    .xbox = nvgRGB(48, 209, 88),
+    .playstation = nvgRGB(38, 132, 255),
+    .glow_a = nvgRGBA(30, 116, 205, 86),
+    .glow_b = nvgRGBA(106, 58, 170, 76),
+    .glow_c = nvgRGBA(0, 122, 128, 46),
 };
 
 const UiPalette kLightPalette{
-    .background = nvgRGB(236, 238, 239),
-    .surface = nvgRGB(247, 248, 248),
-    .surface_alt = nvgRGB(255, 255, 255),
-    .card = nvgRGB(255, 255, 255),
-    .card_muted = nvgRGB(228, 231, 232),
-    .accent = nvgRGB(0, 137, 120),
-    .accent_soft = nvgRGBA(0, 137, 120, 32),
-    .text = nvgRGB(28, 30, 30),
-    .text_muted = nvgRGB(99, 103, 104),
-    .border = nvgRGB(202, 205, 206),
-    .success = nvgRGB(28, 151, 86),
-    .warning = nvgRGB(169, 117, 0),
-    .error = nvgRGB(186, 43, 37),
-    .stream_overlay = nvgRGBA(16, 16, 16, 230),
+    .background = nvgRGB(242, 244, 248),
+    .backdrop_top = nvgRGB(250, 251, 255),
+    .backdrop_bottom = nvgRGB(225, 231, 242),
+    .surface = nvgRGBA(255, 255, 255, 200),
+    .surface_alt = nvgRGBA(0, 0, 0, 10),
+    .card = nvgRGBA(255, 255, 255, 155),
+    .card_muted = nvgRGBA(0, 0, 0, 8),
+    .accent = nvgRGB(0, 122, 255),
+    .accent_soft = nvgRGBA(0, 122, 255, 32),
+    .primary = nvgRGB(0, 122, 255),
+    .primary_soft = nvgRGBA(0, 122, 255, 42),
+    .text = nvgRGB(28, 30, 34),
+    .text_muted = nvgRGBA(60, 60, 67, 160),
+    .border = nvgRGBA(60, 60, 67, 46),
+    .success = nvgRGB(52, 199, 89),
+    .warning = nvgRGB(255, 149, 0),
+    .error = nvgRGB(255, 59, 48),
+    .stream_overlay = nvgRGBA(15, 15, 18, 200),
+    .xbox = nvgRGB(36, 160, 50),
+    .playstation = nvgRGB(0, 102, 204),
+    .glow_a = nvgRGBA(130, 185, 255, 120),
+    .glow_b = nvgRGBA(196, 160, 255, 100),
+    .glow_c = nvgRGBA(120, 230, 220, 80),
 };
 
 class SidebarButton final : public brls::Button {
@@ -83,10 +101,6 @@ public:
                 nvgStroke(vg);
                 nvgBeginPath(vg); nvgCircle(vg, cx, cy, 3); nvgStroke(vg);
                 nvgRestore(vg);
-                if (active_) {
-                    nvgBeginPath(vg); nvgRect(vg, x, y + 8, 4, height - 16);
-                    nvgFillColor(vg, uiPalette().accent); nvgFill(vg);
-                }
                 return;
             case UiIcon::Info:
                 nvgCircle(vg, cx, cy, 10); nvgStroke(vg);
@@ -118,11 +132,6 @@ public:
         }
         nvgStroke(vg);
         nvgRestore(vg);
-        if (!active_) return;
-        nvgBeginPath(vg);
-        nvgRect(vg, x, y + 8, 4, height - 16);
-        nvgFillColor(vg, uiPalette().accent);
-        nvgFill(vg);
     }
 
 private:
@@ -132,19 +141,17 @@ private:
 
 void installThemeVariant(brls::Theme& theme, const UiPalette& p, bool dark) {
     theme.addColor("brls/background", p.background);
+    theme.addColor("brls/backdrop", dark ? nvgRGBA(0, 0, 0, 185)
+                                          : nvgRGBA(0, 0, 0, 120));
     theme.addColor("brls/text", p.text);
     theme.addColor("brls/text_disabled", p.text_muted);
     theme.addColor("brls/accent", p.accent);
     theme.addColor("brls/click_pulse", p.accent_soft);
-    theme.addColor("brls/highlight/background", dark
-        ? nvgRGB(48, 54, 63)
-        : nvgRGB(220, 235, 234));
-    theme.addColor("brls/highlight/color1", dark
-        ? p.accent
-        : nvgRGB(0, 137, 120));
-    theme.addColor("brls/highlight/color2", dark
-        ? nvgRGB(72, 246, 223)
-        : nvgRGB(0, 137, 120));
+    theme.addColor("brls/highlight/background",
+                   dark ? nvgRGBA(255, 255, 255, 20) : nvgRGBA(0, 0, 0, 12));
+    theme.addColor("brls/highlight/color1", p.accent);
+    theme.addColor("brls/highlight/color2",
+                   dark ? nvgRGB(94, 92, 230) : nvgRGB(88, 86, 214));
     theme.addColor("brls/applet_frame/separator", p.border);
     theme.addColor("brls/sidebar/background", p.surface);
     theme.addColor("brls/sidebar/active_item", p.accent);
@@ -152,12 +159,12 @@ void installThemeVariant(brls::Theme& theme, const UiPalette& p, bool dark) {
     theme.addColor("brls/header/border", p.border);
     theme.addColor("brls/header/rectangle", p.accent);
     theme.addColor("brls/header/subtitle", p.text_muted);
-    theme.addColor("brls/button/primary_enabled_background", p.accent);
+    theme.addColor("brls/button/primary_enabled_background", p.primary);
     theme.addColor("brls/button/primary_disabled_background", p.card_muted);
-    theme.addColor("brls/button/primary_enabled_text", nvgRGB(24, 30, 30));
+    theme.addColor("brls/button/primary_enabled_text", nvgRGB(255, 255, 255));
     theme.addColor("brls/button/primary_disabled_text", p.text_muted);
-    theme.addColor("brls/button/default_enabled_background", p.card_muted);
-    theme.addColor("brls/button/default_disabled_background", p.surface_alt);
+    theme.addColor("brls/button/default_enabled_background", p.card);
+    theme.addColor("brls/button/default_disabled_background", p.card_muted);
     theme.addColor("brls/button/default_enabled_text", p.text);
     theme.addColor("brls/button/default_disabled_text", p.text_muted);
     theme.addColor("brls/button/highlight_enabled_text", p.accent);
@@ -167,11 +174,28 @@ void installThemeVariant(brls::Theme& theme, const UiPalette& p, bool dark) {
     theme.addColor("brls/list/listItem_value_color", p.accent);
     theme.addColor("brls/slider/line_filled", p.accent);
     theme.addColor("brls/slider/line_empty", p.border);
-    theme.addColor("brls/spinner/bar_color", nvgRGBA(
-        static_cast<unsigned char>(p.accent.r * 255.0f),
-        static_cast<unsigned char>(p.accent.g * 255.0f),
-        static_cast<unsigned char>(p.accent.b * 255.0f),
-        150));
+    NVGcolor spinner = p.accent;
+    spinner.a = 0.65f;
+    theme.addColor("brls/spinner/bar_color", spinner);
+}
+
+void installStyleMetrics() {
+    auto style = brls::getStyle();
+    style.addMetric("brls/applet_frame/header_height", 72.0f);
+    style.addMetric("brls/applet_frame/header_padding_top_bottom", 8.0f);
+    style.addMetric("brls/applet_frame/header_title_font_size", 25.0f);
+    style.addMetric("brls/applet_frame/header_title_top_offset", 4.0f);
+    style.addMetric("brls/applet_frame/footer_height", 64.0f);
+    style.addMetric("brls/applet_frame/footer_padding_top_bottom", 10.0f);
+    style.addMetric("brls/highlight/stroke_width", 3.0f);
+    style.addMetric("brls/highlight/corner_radius", 16.0f);
+    style.addMetric("brls/highlight/shadow_width", 2.0f);
+    style.addMetric("brls/highlight/shadow_offset", 6.0f);
+    style.addMetric("brls/highlight/shadow_feather", 14.0f);
+    style.addMetric("brls/highlight/shadow_opacity", 140.0f);
+    style.addMetric("brls/button/corner_radius", 22.0f);
+    style.addMetric("brls/button/text_size", 18.0f);
+    style.addMetric("brls/button/border_thickness", 1.0f);
 }
 
 } // namespace
@@ -179,6 +203,7 @@ void installThemeVariant(brls::Theme& theme, const UiPalette& p, bool dark) {
 void installLunarTheme() {
     installThemeVariant(brls::Theme::getDarkTheme(), kDarkPalette, true);
     installThemeVariant(brls::Theme::getLightTheme(), kLightPalette, false);
+    installStyleMetrics();
 }
 
 const UiPalette& uiPalette() {
@@ -187,14 +212,50 @@ const UiPalette& uiPalette() {
         : kLightPalette;
 }
 
+GlassAppFrame::GlassAppFrame(brls::View* content)
+    : brls::AppletFrame(content) {
+    setBackgroundColor(nvgRGBA(0, 0, 0, 0));
+}
+
+void GlassAppFrame::draw(NVGcontext* vg, float x, float y, float width,
+                         float height, brls::Style style,
+                         brls::FrameContext* ctx) {
+    const auto& p = uiPalette();
+
+    nvgSave(vg);
+    nvgBeginPath(vg);
+    nvgRect(vg, x, y, width, height);
+    nvgFillPaint(vg, nvgLinearGradient(vg, x, y, x + width, y + height,
+                                       p.backdrop_top, p.backdrop_bottom));
+    nvgFill(vg);
+
+    const auto glow = [&](float fx, float fy, float fr, NVGcolor color) {
+        const float cx = x + width * fx;
+        const float cy = y + height * fy;
+        const float radius = std::max(width, height) * fr;
+        nvgBeginPath(vg);
+        nvgCircle(vg, cx, cy, radius);
+        nvgFillPaint(vg, nvgRadialGradient(vg, cx, cy, 0.0f, radius, color,
+                                           nvgRGBA(0, 0, 0, 0)));
+        nvgFill(vg);
+    };
+    glow(0.16f, 0.10f, 0.68f, p.glow_a);
+    glow(0.88f, 0.90f, 0.66f, p.glow_b);
+    glow(0.58f, 0.45f, 0.50f, p.glow_c);
+    nvgRestore(vg);
+
+    brls::AppletFrame::draw(vg, x, y, width, height, style, ctx);
+}
+
 brls::Box* makeUiCard(brls::Axis axis) {
     const auto& p = uiPalette();
     auto* card = new brls::Box(axis);
     card->setBackgroundColor(p.card);
     card->setBorderThickness(1);
     card->setBorderColor(p.border);
-    card->setCornerRadius(8);
-    card->setPadding(18, 20, 18, 20);
+    card->setCornerRadius(22);
+    card->setHighlightCornerRadius(24);
+    card->setPadding(18, 22, 18, 22);
     return card;
 }
 
@@ -203,7 +264,7 @@ brls::Box* makeFlatSection(const std::string& title,
     const auto& p = uiPalette();
     auto* section = new brls::Box(brls::Axis::COLUMN);
     section->setCornerRadius(0);
-    section->setMarginTop(18);
+    section->setMarginTop(16);
     auto* top_border = new brls::Box();
     top_border->setHeight(1);
     top_border->setBackgroundColor(p.border);
@@ -217,7 +278,7 @@ void addFlatRow(brls::Box* section, brls::View* row) {
     const auto& p = uiPalette();
     row->setHeight(64);
     row->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
-    row->setHighlightCornerRadius(8);
+    row->setHighlightCornerRadius(18);
     section->addView(row);
     auto* divider = new brls::Box();
     divider->setHeight(1);
@@ -229,13 +290,13 @@ brls::Box* makeSectionHeader(const std::string& title,
                              const std::string& subtitle) {
     const auto& p = uiPalette();
     auto* row = new brls::Box(brls::Axis::ROW);
-    row->setHeight(subtitle.empty() ? 48 : 58);
+    row->setHeight(subtitle.empty() ? 50 : 62);
     row->setAlignItems(brls::AlignItems::CENTER);
 
     auto* accent = new brls::Box();
-    accent->setWidth(5);
-    accent->setHeight(subtitle.empty() ? 24 : 34);
-    accent->setCornerRadius(3);
+    accent->setWidth(4);
+    accent->setHeight(subtitle.empty() ? 26 : 34);
+    accent->setCornerRadius(2);
     accent->setBackgroundColor(p.accent);
     row->addView(accent);
 
@@ -245,7 +306,7 @@ brls::Box* makeSectionHeader(const std::string& title,
 
     auto* title_label = new brls::Label();
     title_label->setText(title);
-    title_label->setFontSize(22);
+    title_label->setFontSize(24);
     title_label->setTextColor(p.text);
     text->addView(title_label);
 
@@ -268,20 +329,37 @@ brls::Label* makeMutedLabel(const std::string& text, float font_size) {
     return label;
 }
 
+brls::Box* makeBrandWordmark(float font_size) {
+    const auto& p = uiPalette();
+    auto* row = new brls::Box(brls::Axis::ROW);
+    row->setAlignItems(brls::AlignItems::CENTER);
+    auto* xp = new brls::Label();
+    xp->setText("xp");
+    xp->setFontSize(font_size);
+    xp->setTextColor(p.text);
+    row->addView(xp);
+    auto* go = new brls::Label();
+    go->setText("go");
+    go->setFontSize(font_size);
+    go->setTextColor(p.accent);
+    row->addView(go);
+    return row;
+}
+
 void stylePrimaryButton(brls::Button* button) {
     if (!button) return;
     button->setStyle(&brls::BUTTONSTYLE_PRIMARY);
     button->setHeight(48);
-    button->setCornerRadius(8);
-    button->setHighlightCornerRadius(10);
+    button->setCornerRadius(24);
+    button->setHighlightCornerRadius(26);
 }
 
 void styleSecondaryButton(brls::Button* button) {
     if (!button) return;
     button->setStyle(&brls::BUTTONSTYLE_DEFAULT);
     button->setHeight(48);
-    button->setCornerRadius(8);
-    button->setHighlightCornerRadius(10);
+    button->setCornerRadius(24);
+    button->setHighlightCornerRadius(26);
     button->setBorderThickness(1);
     button->setBorderColor(uiPalette().border);
 }
@@ -290,12 +368,13 @@ void styleQuietButton(brls::Button* button) {
     if (!button) return;
     button->setStyle(&brls::BUTTONSTYLE_BORDERLESS);
     button->setHeight(44);
-    button->setHighlightCornerRadius(8);
+    button->setCornerRadius(22);
+    button->setHighlightCornerRadius(24);
 }
 
 brls::AppletFrame* makeAppFrame(const std::string& title,
                                 brls::View* content) {
-    auto* frame = new brls::AppletFrame(content);
+    auto* frame = new GlassAppFrame(content);
     frame->setTitle(title);
     return frame;
 }
@@ -304,12 +383,13 @@ brls::Button* makeSidebarButton(const std::string& label, bool active, UiIcon ic
     auto* button = new SidebarButton(icon);
     button->setText(label);
     button->setStyle(&brls::BUTTONSTYLE_BORDERLESS);
-    button->setHeight(52);
-    button->setCornerRadius(0);
-    button->setHighlightCornerRadius(8);
+    button->setHeight(50);
+    button->setCornerRadius(16);
+    button->setHighlightCornerRadius(18);
     button->setJustifyContent(brls::JustifyContent::FLEX_START);
     button->setPaddingLeft(icon == UiIcon::None ? 18 : 46);
     button->setFontSize(16);
+    button->setMarginBottom(6);
     setSidebarButtonActive(button, active);
     return button;
 }
@@ -318,7 +398,7 @@ void setSidebarButtonActive(brls::Button* button, bool active) {
     if (!button) return;
     const auto& p = uiPalette();
     button->setTextColor(active ? p.accent : p.text);
-    button->setBackgroundColor(active ? p.accent_soft : p.surface);
+    button->setBackgroundColor(active ? p.accent_soft : nvgRGBA(0, 0, 0, 0));
     if (auto* sidebar = dynamic_cast<SidebarButton*>(button)) {
         sidebar->setActive(active);
     }
@@ -328,14 +408,14 @@ brls::Box* makePageHeading(const std::string& title,
                            const std::string& subtitle) {
     const auto& p = uiPalette();
     auto* heading = new brls::Box(brls::Axis::COLUMN);
-    heading->setHeight(subtitle.empty() ? 52 : 68);
+    heading->setHeight(subtitle.empty() ? 64 : 92);
     auto* title_label = new brls::Label();
     title_label->setText(title);
-    title_label->setFontSize(30);
+    title_label->setFontSize(38);
     title_label->setTextColor(p.text);
     heading->addView(title_label);
     if (!subtitle.empty()) {
-        heading->addView(makeMutedLabel(subtitle, 13));
+        heading->addView(makeMutedLabel(subtitle, 15));
     }
     return heading;
 }
@@ -363,7 +443,7 @@ void ConsoleGlyphView::draw(NVGcontext* vg, float x, float y,
     nvgGlobalAlpha(vg, alpha);
 
     nvgBeginPath(vg);
-    nvgRoundedRect(vg, x + 6, y + 6, width - 12, height - 12, 18);
+    nvgRoundedRect(vg, x + 6, y + 6, width - 12, height - 12, 20);
     nvgFillColor(vg, p.surface_alt);
     nvgFill(vg);
 
@@ -391,10 +471,10 @@ void ConsoleGlyphView::draw(NVGcontext* vg, float x, float y,
         nvgFill(vg);
         nvgBeginPath(vg);
         nvgRoundedRect(vg, tx + 5, ty + 5, tower_w - 10, 8, 4);
-        nvgFillColor(vg, p.accent);
+        nvgFillColor(vg, p.xbox);
         nvgFill(vg);
     } else if (is_ps) {
-        // PlayStation glyph: tilted square with PS colors
+        // PlayStation glyph
         const float cx = x + width * 0.5f;
         const float cy = y + height * 0.5f;
         const float ps_w = 52;
@@ -404,10 +484,9 @@ void ConsoleGlyphView::draw(NVGcontext* vg, float x, float y,
 
         nvgBeginPath(vg);
         nvgRoundedRect(vg, ps_x, ps_y, ps_w, ps_h, 8);
-        nvgFillColor(vg, nvgRGB(0, 67, 156));
+        nvgFillColor(vg, p.playstation);
         nvgFill(vg);
 
-        // "PS" text
         nvgFontSize(vg, 22);
         nvgFontFace(vg, "sans-bold");
         nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
@@ -415,22 +494,20 @@ void ConsoleGlyphView::draw(NVGcontext* vg, float x, float y,
         nvgText(vg, cx, cy, "PS", nullptr);
 
         if (is_ps5) {
-            // Small "5" badge
             nvgBeginPath(vg);
             nvgCircle(vg, ps_x + ps_w - 10, ps_y + 10, 10);
             nvgFillColor(vg, nvgRGB(255, 255, 255));
             nvgFill(vg);
             nvgFontSize(vg, 12);
-            nvgFillColor(vg, nvgRGB(0, 67, 156));
+            nvgFillColor(vg, p.playstation);
             nvgText(vg, ps_x + ps_w - 10, ps_y + 11, "5", nullptr);
         } else {
-            // Small "4" badge
             nvgBeginPath(vg);
             nvgCircle(vg, ps_x + ps_w - 10, ps_y + 10, 10);
             nvgFillColor(vg, nvgRGB(255, 255, 255));
             nvgFill(vg);
             nvgFontSize(vg, 12);
-            nvgFillColor(vg, nvgRGB(0, 67, 156));
+            nvgFillColor(vg, p.playstation);
             nvgText(vg, ps_x + ps_w - 10, ps_y + 11, "4", nullptr);
         }
     } else {
