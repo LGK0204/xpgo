@@ -414,8 +414,8 @@ public:
                             // the first attempt as fatal.
                             if (ok || isTransientPsSessionError(error)) {
                                 static constexpr int kRetryDelaysMs[] = {
-                                    3000, 5000, 8000, 13000,
-                                    20000, 30000, 45000, 60000};
+                                    3000, 5000, 8000, 13000, 20000,
+                                    30000, 45000, 60000, 60000};
                                 // A PS5 woken from rest can take minutes before
                                 // Remote Play starts listening. Remote PSN
                                 // connections get the shorter window.

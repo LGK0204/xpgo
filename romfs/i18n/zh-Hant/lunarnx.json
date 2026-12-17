@@ -513,7 +513,7 @@
   "connect_retrying": "PS5 正在準備 Remote Play，正在重試（{0}/{1}）…",
   "connect_target": "正在建立 PlayStation Remote Play 連線",
   "connect_pipeline": "PlayStation 工作階段  >  區域網路 / PSN  >  媒體",
-  "connect_wait_hint": "PS5 從待機喚醒時，Remote Play 可能需要 1–3 分鐘才會就緒。"
+  "connect_wait_hint": "PS5 從待機喚醒時，Remote Play 可能需要數分鐘才會就緒。"
  },
  "about": {
   "subtitle": "Xbox & PlayStation 串流 · 基於 LunarNX",
