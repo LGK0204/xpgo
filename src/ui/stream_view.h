@@ -40,6 +40,7 @@ private:
     brls::Box* confirm_box_ = nullptr;
     brls::Label* confirm_text_ = nullptr;
     brls::Label* confirm_hint_ = nullptr;
+    brls::Button* confirm_exit_button_ = nullptr;
     brls::Box* stopping_overlay_ = nullptr;
     std::thread update_thread_;
     std::atomic<bool> running_{false};

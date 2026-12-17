@@ -2,6 +2,7 @@
 """Source contracts for the configurable stream exit and quality panel."""
 
 from pathlib import Path
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -93,6 +94,15 @@ def main() -> None:
             "quality_exit" in stream and
             "handleExitShortcut();" in stream,
             "the quality panel must be redesigned and expose an exit action")
+    require("confirm_exit_button_" in stream_header and
+            "confirm_exit_button_" in stream and
+            "confirm_buttons" in stream and
+            'brls::getStr("lunarnx/common/cancel")' in stream and
+            "brls::Application::giveFocus(confirm_exit_button_)" in stream,
+            "exit confirmation must be a two-button modal with explicit focus")
+    require("3 秒后自动关闭" not in read("romfs/i18n/zh-Hans/lunarnx.json") and
+            "auto-closes" not in read("romfs/i18n/en-US/lunarnx.json"),
+            "exit confirmation must stay open until the user chooses")
     require(version == "1.0.1" and "## 1.0.1 (2026-12-17)" in changelog,
             "the application version and changelog must agree")
     require("LUNARNX_GIT_COMMIT" in platform and
@@ -125,6 +135,11 @@ def main() -> None:
         require('"exit_shortcut"' in text and
                 '"connect_retrying"' in text,
                 f"missing settings/PS retry text in {locale}")
+        data = json.loads(text)
+        require("{" not in data["stream"].get("stop_confirm", "") and
+                "auto-closes" not in data["stream"].get("stop_cancel_hint", "") and
+                "自动关闭" not in data["stream"].get("stop_cancel_hint", ""),
+                f"exit confirmation copy in {locale} still depends on the exit chord")
 
     print("stream controls/quality tests passed")
 

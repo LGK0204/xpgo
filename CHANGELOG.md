@@ -16,6 +16,7 @@ xpgo 1.0.1 is a Switch OLED feedback release with reliability fixes, a configura
 * **ui:** fixed white focus highlights and the login-page Back use-after-free
 * **ui:** removed duplicate PS pair-by-IP and bottom status rows
 * **stream:** show the exit shortcut at the bottom-right of the Xbox/PlayStation stream menu
+* **stream:** make the quality-panel exit action open a two-button confirmation dialog instead of waiting for the exit chord again
 * **ui:** show the compiled version and revision on the home page, and add an exit action to the quality panel
 
 ## 1.0.0 (2026-12-16)

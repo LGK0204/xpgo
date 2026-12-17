@@ -705,45 +705,90 @@ brls::View* StreamView::createContentView() {
     quality_menu_->addView(quality_close_hint);
     root->addView(quality_menu_);
 
-    // Exit confirmation — absolutely positioned at center
+    // Exit confirmation — a real two-button modal, shown both for the
+    // quality-panel exit action and for the configured exit shortcut.
     confirm_box_ = new brls::Box(brls::Axis::COLUMN);
     confirm_box_->setBackgroundColor(p.stream_overlay);
     confirm_box_->setBorderThickness(1);
     confirm_box_->setBorderColor(p.accent);
     confirm_box_->setCornerRadius(24);
-    confirm_box_->setPadding(24, 20, 24, 20);
-    confirm_box_->setWidth(420);
-    confirm_box_->setHeight(110);
+    confirm_box_->setPadding(22, 30, 18, 30);
+    confirm_box_->setWidth(520);
+    confirm_box_->setHeight(210);
+    confirm_box_->setAlignItems(brls::AlignItems::CENTER);
+    confirm_box_->setJustifyContent(brls::JustifyContent::CENTER);
     confirm_box_->setVisibility(brls::Visibility::GONE);
     confirm_box_->detach();
     int sw = brls::Application::ORIGINAL_WINDOW_WIDTH;
     int sh = brls::Application::ORIGINAL_WINDOW_HEIGHT;
     confirm_box_->setDetachedPosition(
-        sw / 2 - 210,  // center X
-        sh / 2 - 55    // center Y
-    );
+        (sw - 520) / 2,
+        (sh - 210) / 2);
 
     auto* confirm_title = new brls::Label();
     confirm_title->setText(brls::getStr("lunarnx/stream/stop_title"));
-    confirm_title->setFontSize(12);
+    confirm_title->setFontSize(13);
     confirm_title->setTextColor(p.accent);
     confirm_title->setHorizontalAlign(brls::HorizontalAlign::CENTER);
     confirm_box_->addView(confirm_title);
 
     auto* confirm_text = new brls::Label();
     confirm_text_ = confirm_text;
-    confirm_text->setText(brls::getStr("lunarnx/stream/stop_confirm",
-        input::formatExitChord(input::currentExitChord())));
-    confirm_text->setFontSize(18);
+    confirm_text->setText(brls::getStr("lunarnx/stream/stop_confirm"));
+    confirm_text->setWidth(460);
+    confirm_text->setHeight(48);
+    confirm_text->setFontSize(22);
     confirm_text->setTextColor(nvgRGBA(255, 255, 255, 255));
     confirm_text->setHorizontalAlign(brls::HorizontalAlign::CENTER);
     confirm_text->setVerticalAlign(brls::VerticalAlign::CENTER);
     confirm_box_->addView(confirm_text);
 
+    auto* confirm_buttons = new brls::Box(brls::Axis::ROW);
+    confirm_buttons->setWidth(460);
+    confirm_buttons->setHeight(52);
+    confirm_buttons->setMarginTop(16);
+    confirm_buttons->setAlignItems(brls::AlignItems::CENTER);
+
+    auto* cancel_button = new brls::Button();
+    styleSecondaryButton(cancel_button);
+    cancel_button->setHeight(52);
+    cancel_button->setCornerRadius(20);
+    cancel_button->setHighlightCornerRadius(22);
+    cancel_button->setText(brls::getStr("lunarnx/common/cancel"));
+    cancel_button->setGrow(1.0f);
+    cancel_button->registerClickAction([this](brls::View*) -> bool {
+        cancelExitConfirmation();
+        return true;
+    });
+    confirm_buttons->addView(cancel_button);
+
+    auto* modal_exit_button = new brls::Button();
+    modal_exit_button->setHeight(52);
+    modal_exit_button->setStyle(&brls::BUTTONSTYLE_DEFAULT);
+    modal_exit_button->setCornerRadius(20);
+    modal_exit_button->setHighlightCornerRadius(22);
+    modal_exit_button->setBorderThickness(1);
+    modal_exit_button->setBorderColor(p.error);
+    modal_exit_button->setTextColor(p.error);
+    modal_exit_button->setText(brls::getStr("lunarnx/stream/quality_exit"));
+    modal_exit_button->setMarginLeft(12);
+    modal_exit_button->setGrow(1.0f);
+    modal_exit_button->registerClickAction([this](brls::View*) -> bool {
+        if (!exit_pending_.load()) return true;
+        running_ = false;
+        stopAndReturn();
+        return true;
+    });
+    confirm_buttons->addView(modal_exit_button);
+    confirm_exit_button_ = modal_exit_button;
+    confirm_box_->addView(confirm_buttons);
+
     auto* confirm_hint = new brls::Label();
     confirm_hint_ = confirm_hint;
     confirm_hint->setText(brls::getStr("lunarnx/stream/stop_cancel_hint"));
     confirm_hint->setFontSize(12);
+    confirm_hint->setHeight(18);
+    confirm_hint->setMarginTop(8);
     confirm_hint->setTextColor(nvgRGBA(140, 140, 140, 255));
     confirm_hint->setHorizontalAlign(brls::HorizontalAlign::CENTER);
     confirm_box_->addView(confirm_hint);
@@ -810,15 +855,17 @@ void StreamView::handleExitShortcut() {
     updateInputOwnership();
     if (confirm_box_) {
         if (confirm_text_) {
-            confirm_text_->setText(brls::getStr(
-                "lunarnx/stream/stop_confirm",
-                input::formatExitChord(input::currentExitChord())));
+            confirm_text_->setText(brls::getStr("lunarnx/stream/stop_confirm"));
         }
         if (confirm_hint_) {
             confirm_hint_->setText(brls::getStr("lunarnx/stream/stop_cancel_hint"));
         }
-        if (content_root_) brls::Application::giveFocus(content_root_);
         confirm_box_->setVisibility(brls::Visibility::VISIBLE);
+        if (confirm_exit_button_) {
+            brls::Application::giveFocus(confirm_exit_button_);
+        } else if (content_root_) {
+            brls::Application::giveFocus(content_root_);
+        }
     }
 }
 
@@ -1287,19 +1334,6 @@ void StreamView::runLoop() {
             }
         }
 
-        // Clear exit confirmation after timeout
-        if (exit_pending_.load()) {
-            auto alive = alive_;
-            brls::sync([alive, this]() {
-                if (!alive->load()) return;
-                auto now = std::chrono::steady_clock::now();
-                if (exit_pending_.load() &&
-                    std::chrono::duration_cast<std::chrono::seconds>(
-                        now - exit_press_time_).count() >= 3) {
-                    cancelExitConfirmation();
-                }
-            });
-        }
 
         // Update overlays
         int w = runtime_->getStreamWidth();
