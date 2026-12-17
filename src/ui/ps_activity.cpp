@@ -261,7 +261,7 @@ public:
 
         auto* wait_hint = new brls::Label();
         wait_hint->setWidth(688);
-        wait_hint->setText(brls::getStr("lunarnx/loading/first_connection"));
+        wait_hint->setText(brls::getStr("lunarnx/ps/connect_wait_hint"));
         wait_hint->setFontSize(13);
         wait_hint->setTextColor(p.text_muted);
         wait_hint->setHorizontalAlign(brls::HorizontalAlign::CENTER);
@@ -414,10 +414,13 @@ public:
                             // the first attempt as fatal.
                             if (ok || isTransientPsSessionError(error)) {
                                 static constexpr int kRetryDelaysMs[] = {
-                                    3000, 5000, 8000, 13000};
-                                constexpr int kMaxRetries =
-                                    static_cast<int>(sizeof(kRetryDelaysMs) /
-                                                     sizeof(kRetryDelaysMs[0]));
+                                    3000, 5000, 8000, 13000,
+                                    20000, 30000, 45000, 60000};
+                                // A PS5 woken from rest can take minutes before
+                                // Remote Play starts listening. Remote PSN
+                                // connections get the shorter window.
+                                const int kMaxRetries = remote ? 4 : static_cast<int>(
+                                    sizeof(kRetryDelaysMs) / sizeof(kRetryDelaysMs[0]));
                                 for (int retry = 0;; ++retry) {
                                     bool errored = false;
                                     bool streaming = false;

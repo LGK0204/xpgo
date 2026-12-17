@@ -11,7 +11,7 @@ xpgo 1.0.1 is a Switch OLED feedback release with reliability fixes, a configura
 ### Bug Fixes
 
 * **ps:** fixed shader/CMemPool teardown order that crashed after a failed PS5 session
-* **ps:** show the real session failure reason and retry transient session refusals
+* **ps:** show the real session failure reason and retry transient local session refusals while the PS5 finishes waking
 * **ui:** fixed white focus highlights and the login-page Back use-after-free
 * **ui:** removed duplicate PS pair-by-IP and bottom status rows
 * **stream:** show the exit shortcut at the bottom-right of the Xbox/PlayStation stream menu
