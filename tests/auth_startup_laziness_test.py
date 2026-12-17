@@ -59,6 +59,19 @@ def main() -> None:
         "AuthActivity must declare the saved-session navigation result",
     )
 
+    back_marker = 'root->registerAction(brls::getStr("lunarnx/auth/back_action")'
+    back_start = create_body.index(back_marker)
+    back_end = create_body.index("return true;", back_start)
+    back_handler = create_body[back_start:back_end]
+    require(
+        "popActivity" in back_handler and
+        "alive_->store" not in back_handler and
+        "polling_->store" not in back_handler and
+        "poll_generation_" not in back_handler and
+        "xbox_login_server_->stop" not in back_handler,
+        "AuthActivity B handler must not touch members after popActivity destroys it",
+    )
+
     print("Auth startup laziness tests passed")
 
 

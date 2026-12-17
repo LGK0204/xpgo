@@ -15,6 +15,7 @@ struct UiPalette {
     NVGcolor surface_alt;
     NVGcolor card;
     NVGcolor card_muted;
+    NVGcolor highlight;
     NVGcolor accent;
     NVGcolor accent_soft;
     NVGcolor primary;

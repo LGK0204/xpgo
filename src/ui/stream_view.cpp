@@ -798,6 +798,11 @@ void StreamView::onResume() {
         return;
     }
     if (content_root_) brls::Application::giveFocus(content_root_);
+    if (!controls_hint_shown_) {
+        controls_hint_shown_ = true;
+        brls::Application::notify(
+            brls::getStr("lunarnx/stream/controls_hint"));
+    }
 }
 
 void StreamView::updatePerformanceVisibility() {

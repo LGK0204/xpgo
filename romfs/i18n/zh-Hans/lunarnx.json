@@ -348,7 +348,8 @@
   "resumed": "串流已恢复",
   "resume_failed": "串流已断开，重新连接失败。",
   "menu_disconnect": "断开串流",
-  "menu_disconnect_confirm": "再次点击确认断开"
+  "menu_disconnect_confirm": "再次点击确认断开",
+  "controls_hint": "按 - + 两次停止串流；从屏幕右缘左滑打开菜单"
  },
  "perf": {
   "title": "串流性能",

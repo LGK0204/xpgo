@@ -113,13 +113,11 @@ brls::View* AuthActivity::createContentView() {
     root->setAlignItems(brls::AlignItems::STRETCH);
     root->registerAction(brls::getStr("lunarnx/auth/back_action"),
         brls::ControllerButton::BUTTON_B,
-        [this](brls::View*) -> bool {
-            if (brls::Application::popActivity(brls::TransitionAnimation::NONE)) {
-                alive_->store(false);
-                polling_->store(false);
-                poll_generation_->fetch_add(1);
-                xbox_login_server_->stop();
-            } else {
+        [](brls::View*) -> bool {
+            // popActivity(NONE) deletes this activity synchronously. Its
+            // destructor stops the login server and worker threads; do not
+            // capture or touch members after this call.
+            if (!brls::Application::popActivity(brls::TransitionAnimation::NONE)) {
                 brls::Application::quit();
             }
             return true;

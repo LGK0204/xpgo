@@ -15,6 +15,7 @@ const UiPalette kDarkPalette{
     .surface_alt = nvgRGBA(255, 255, 255, 24),
     .card = nvgRGBA(255, 255, 255, 20),
     .card_muted = nvgRGBA(255, 255, 255, 13),
+    .highlight = nvgRGB(36, 44, 62),
     .accent = nvgRGB(100, 210, 255),
     .accent_soft = nvgRGBA(100, 210, 255, 44),
     .primary = nvgRGB(10, 132, 255),
@@ -41,6 +42,7 @@ const UiPalette kLightPalette{
     .surface_alt = nvgRGBA(0, 0, 0, 10),
     .card = nvgRGBA(255, 255, 255, 155),
     .card_muted = nvgRGBA(0, 0, 0, 8),
+    .highlight = nvgRGB(216, 225, 241),
     .accent = nvgRGB(0, 122, 255),
     .accent_soft = nvgRGBA(0, 122, 255, 32),
     .primary = nvgRGB(0, 122, 255),
@@ -147,8 +149,10 @@ void installThemeVariant(brls::Theme& theme, const UiPalette& p, bool dark) {
     theme.addColor("brls/text_disabled", p.text_muted);
     theme.addColor("brls/accent", p.accent);
     theme.addColor("brls/click_pulse", p.accent_soft);
-    theme.addColor("brls/highlight/background",
-                   dark ? nvgRGBA(255, 255, 255, 20) : nvgRGBA(0, 0, 0, 12));
+    // Borealis draws this color with its own focus alpha rather than the
+    // color's alpha component, so it must be an opaque fill. A translucent
+    // white here becomes an opaque white highlight and hides the label text.
+    theme.addColor("brls/highlight/background", p.highlight);
     theme.addColor("brls/highlight/color1", p.accent);
     theme.addColor("brls/highlight/color2",
                    dark ? nvgRGB(94, 92, 230) : nvgRGB(88, 86, 214));

@@ -51,11 +51,15 @@ def main() -> None:
             "shared UI style must support Borealis light and dark themes")
     for color in (
         "nvgRGB(7, 9, 15)", "nvgRGB(13, 20, 35)",
-        "nvgRGBA(255, 255, 255, 20)", "nvgRGB(100, 210, 255)",
+        "nvgRGBA(255, 255, 255, 20)", "nvgRGB(36, 44, 62)",
+        "nvgRGB(216, 225, 241)", "nvgRGB(100, 210, 255)",
         "nvgRGB(10, 132, 255)", "nvgRGB(245, 245, 247)",
         "nvgRGBA(255, 255, 255, 52)",
     ):
         require(color in style_source, f"approved UI token missing: {color}")
+    require('theme.addColor("brls/highlight/background", p.highlight)' in style_source and
+            "nvgRGB(36, 44, 62)" in style_source,
+            "focused items must use an opaque dark highlight fill so labels stay readable")
     require("makeFlatSection" in style_header and "addFlatRow" in style_header,
             "flat sections and divider rows must be reusable")
     require("class SidebarButton" in style_source and

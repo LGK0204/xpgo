@@ -51,6 +51,7 @@ private:
     bool performance_visible_ = false;
     std::atomic<bool> disconnect_armed_{false};
     float swipe_start_x_ = 0.0f;
+    bool controls_hint_shown_ = false;
 
     void runLoop();
     void setQuickMenuVisible(bool visible);

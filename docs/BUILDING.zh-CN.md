@@ -80,14 +80,14 @@ make -f Makefile.switch -j"$BUILD_JOBS" \
   `changelog_resource_test.py`、`github_release_workflow_test.py`、
   `github_actions_switch_build_test.py`、`stream_loading_activity_test.py`、
   `stream_quick_menu_test.py`、`stream_overlay_layout_test.py`、
-  `stream_presentation_lock_test.py`、`ui_lifecycle_shutdown_test.py`。
+  `stream_presentation_lock_test.py`、`ui_lifecycle_shutdown_test.py`、
+  `auth_startup_laziness_test.py`、`i18n_structure_test.py`。
 - 版本与更新资源：`version.txt` 为 `1.0.0`，`CHANGELOG.md` 与生成的
   `changelog.json` 中最新版本均为 `1.0.0`。
 
-**尚未在本人的真实 Switch 上完成串流冒烟测试。** 这是本次交付最重要的待验证项：
-需要确认在当前 22.5.0 / Atmosphère 1.11.2 上，应用启动、Xbox 登录与串流、PSN
-登录与 PS5 串流、网络诊断和 NSP forwarder 均符合预期。真实设备上的结果优先于
-任何静态测试。
+**实机验证结果**：用户已在一台 **Nintendo Switch OLED**（Atmosphère 1.11.2 /
+固件 22.5.0）上验证主要功能可用。随后收集到的界面高亮、串流退出提示和登录页
+返回崩溃等细节已在本轮代码中修复；修复后的 NRO 仍需要再跑一轮实机回归。
 
 仓库中另有部分上游 host 测试依赖 Docker、可选仓库或旧的补丁脚本布局；它们没有
 作为本次 NRO 的验证结论。NRO 本身已完成编译、BSS 检查和上述界面/打包相关回归。

@@ -79,6 +79,10 @@ def main():
             "deferred_stop_.exchange(false)" in resume and
             "stopAndReturn()" in resume,
             "stream teardown must wait until child activities return to StreamView")
+    require("controls_hint_shown_" in header and
+            "lunarnx/stream/controls_hint" in resume and
+            "brls::Application::notify" in resume,
+            "stream start must show the controller exit hint")
     require("kQuickDisconnectConfirmWindow" in view and
             "menu_disconnect_confirm" in view and
             "std::atomic<bool> disconnect_armed_" in header,
@@ -88,7 +92,7 @@ def main():
     require("void PerfOverlay::setVisible" in perf,
             "detailed performance visibility must remain internally consistent")
     for text in (zh, en):
-        for key in ("menu_title", "menu_hint", "menu_open", "menu_xbox_button",
+        for key in ("menu_title", "menu_hint", "controls_hint", "menu_open", "menu_xbox_button",
                     "menu_ps_button", "menu_stream_settings",
                     "menu_button_mapping", "menu_resume",
                     "menu_hide_performance",
