@@ -769,6 +769,29 @@ void PsStreamController::stopStream(bool set_disconnected) {
     diagnosticLog("ps-controller", "stop stream complete");
 }
 
+bool PsStreamController::restartWithQuality(
+    int width, int height, int bitrate_kbps,
+    app::IStreamRuntime::CancelCallback cancel) {
+    if (width <= 0 || height <= 0 || bitrate_kbps <= 0) return false;
+    if (cancel && cancel()) return false;
+    diagnosticLog("ps-controller",
+                  "quality restart width=%d height=%d bitrate_kbps=%d",
+                  width, height, bitrate_kbps);
+    stopStream(false);
+    if (cancel && cancel()) return false;
+    shutdown_ = false;
+    if (cancel && cancel()) {
+        shutdown_ = true;
+        return false;
+    }
+    cancel_requested_ = false;
+    width_ = width;
+    height_ = height;
+    bitrate_kbps_ = bitrate_kbps;
+    setState(app::StreamState::Idle, "Applying stream quality...");
+    return startStream();
+}
+
 bool PsStreamController::resumeAfterForeground(
     app::IStreamRuntime::CancelCallback cancel) {
     if (cancel && cancel()) return false;

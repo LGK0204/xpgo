@@ -2268,6 +2268,21 @@ void VideoRenderer::shutdown(){
   s->present_cb={};
   s->update_ring.reset();
   s->present_ring.reset();
+  // CShader owns a CMemPool handle allocated from pc. Destroy the shader
+  // objects while the pool is still alive; otherwise their destructors run
+  // after pc.reset() and CMemPool::_destroy dereferences a freed pool.
+  // This is the cleanup path used when a PS5 session fails before the first
+  // frame, so it must be safe even when the renderer was only partly used.
+  s->vs.~CShader();
+  new (&s->vs) CShader();
+  s->fs.~CShader();
+  new (&s->fs) CShader();
+  s->blit_fs.~CShader();
+  new (&s->blit_fs) CShader();
+  s->upscaling_fs.~CShader();
+  new (&s->upscaling_fs) CShader();
+  s->rcas_fs.~CShader();
+  new (&s->rcas_fs) CShader();
   s->pd.reset();
   s->pc.reset();
   s->pi.reset();

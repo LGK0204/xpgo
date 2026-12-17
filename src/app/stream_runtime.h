@@ -75,6 +75,14 @@ public:
     // Called from a network worker after Switch returns to the foreground.
     // Implementations keep a healthy session alive and rebuild a dead one.
     virtual bool resumeAfterForeground(CancelCallback cancel = {}) = 0;
+    // Reconnect with a new video profile while keeping this runtime and the
+    // in-stream view alive. Runs on a worker thread; returns after the new
+    // session start was launched (the state then transitions to Streaming).
+    virtual bool restartWithQuality(int width, int height, int bitrate_kbps,
+                                    CancelCallback cancel = {}) {
+        (void)width; (void)height; (void)bitrate_kbps; (void)cancel;
+        return false;
+    }
     virtual TouchpadFeedback getTouchpadFeedback() const { return {}; }
     virtual void update() = 0;
     virtual void presentVideoFrame() = 0;

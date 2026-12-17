@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstring>
 #include <cstdio>
+#include <atomic>
 #include <mutex>
 #include <vector>
 
@@ -151,6 +152,87 @@ bool saveButtonMapping(ButtonMappingProfile profile, const ButtonMapping& mappin
     const bool ok = writeConfig(root);
     cJSON_Delete(root);
     return ok;
+}
+
+namespace {
+constexpr uint64_t kExitChordSupportedButtons =
+    HidNpadButton_A | HidNpadButton_B | HidNpadButton_X | HidNpadButton_Y |
+    HidNpadButton_L | HidNpadButton_R | HidNpadButton_ZL | HidNpadButton_ZR |
+    HidNpadButton_StickL | HidNpadButton_StickR |
+    HidNpadButton_Minus | HidNpadButton_Plus |
+    HidNpadButton_Up | HidNpadButton_Down |
+    HidNpadButton_Left | HidNpadButton_Right;
+constexpr uint64_t kDefaultExitChord =
+    HidNpadButton_Minus | HidNpadButton_Plus;
+constexpr uint64_t kExitChordPresets[] = {
+    HidNpadButton_Minus | HidNpadButton_Plus,
+    HidNpadButton_L | HidNpadButton_R | HidNpadButton_Minus,
+    HidNpadButton_ZL | HidNpadButton_ZR | HidNpadButton_Minus,
+    HidNpadButton_ZL | HidNpadButton_ZR | HidNpadButton_Plus,
+    HidNpadButton_StickL | HidNpadButton_StickR,
+};
+std::mutex g_exit_chord_mutex;
+std::atomic<uint64_t> g_exit_chord{kDefaultExitChord};
+std::atomic<bool> g_exit_chord_loaded{false};
+
+uint64_t sanitizeExitChord(uint64_t chord) {
+    if (chord == 0 || (chord & ~kExitChordSupportedButtons) != 0) {
+        return kDefaultExitChord;
+    }
+    unsigned bits = 0;
+    for (uint64_t value = chord; value; value &= value - 1) ++bits;
+    return bits >= 2 ? chord : kDefaultExitChord;
+}
+
+uint64_t readExitChordFromConfig() {
+    uint64_t chord = kDefaultExitChord;
+    cJSON* root = readConfig();
+    const cJSON* value = cJSON_GetObjectItemCaseSensitive(root, "stream_exit_chord");
+    if (cJSON_IsNumber(value) && value->valuedouble >= 0) {
+        chord = static_cast<uint64_t>(value->valuedouble);
+    }
+    cJSON_Delete(root);
+    return sanitizeExitChord(chord);
+}
+
+void storeExitChord(uint64_t chord) {
+    g_exit_chord.store(chord, std::memory_order_release);
+    g_exit_chord_loaded.store(true, std::memory_order_release);
+}
+} // namespace
+
+uint64_t defaultExitChord() { return kDefaultExitChord; }
+
+uint64_t currentExitChord() {
+    if (!g_exit_chord_loaded.load(std::memory_order_acquire)) {
+        std::lock_guard<std::mutex> lock(g_exit_chord_mutex);
+        if (!g_exit_chord_loaded.load(std::memory_order_relaxed)) {
+            storeExitChord(readExitChordFromConfig());
+        }
+    }
+    return g_exit_chord.load(std::memory_order_acquire);
+}
+
+bool saveExitChord(uint64_t chord) {
+    chord = sanitizeExitChord(chord);
+    std::lock_guard<std::mutex> lock(g_exit_chord_mutex);
+    cJSON* root = readConfig();
+    cJSON_DeleteItemFromObject(root, "stream_exit_chord");
+    cJSON_AddNumberToObject(root, "stream_exit_chord",
+                            static_cast<double>(chord));
+    const bool ok = writeConfig(root);
+    cJSON_Delete(root);
+    if (ok) storeExitChord(chord);
+    return ok;
+}
+
+size_t exitChordPresetCount() {
+    return sizeof(kExitChordPresets) / sizeof(kExitChordPresets[0]);
+}
+
+uint64_t exitChordPresetMask(size_t index) {
+    return index < exitChordPresetCount() ? kExitChordPresets[index]
+                                          : kDefaultExitChord;
 }
 
 std::string formatHidButtonMask(uint64_t mask) {

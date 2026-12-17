@@ -13,6 +13,7 @@
 #include "../ps/ps_stream_controller.h"
 #include "../ps/psn_auth_manager.h"
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <exception>
 #include <thread>
@@ -47,6 +48,15 @@ struct PsConnectContext {
     std::atomic<bool> connect_worker_done{false};
     std::atomic<bool> cancel_cleanup_started{false};
 };
+
+bool isTransientPsSessionError(const std::string& error) {
+    return error.find("Connection Refused in Session Request") != std::string::npos ||
+           error.find("Unknown Session Request Error") != std::string::npos;
+}
+
+bool psConnectCancelled(const std::shared_ptr<PsConnectContext>& context) {
+    return !context->alive.load() || context->cancel_requested.load();
+}
 
 void runPsConnectCleanup(
     const std::shared_ptr<PsConnectContext>& context,
@@ -129,12 +139,15 @@ public:
     PsConnectActivity(std::shared_ptr<ps::PsStreamController> controller,
                       std::shared_ptr<ps::PsManager> manager,
                       bool remote,
-                      std::string console_name)
+                      std::string console_name,
+                      bool after_wake = false)
         : controller_(std::move(controller))
         , manager_(std::move(manager))
         , remote_(remote)
-        , console_name_(std::move(console_name)) {
-        diagnosticLog("ui-ps-connect", "constructor name=%s", console_name_.c_str());
+        , console_name_(std::move(console_name))
+        , after_wake_(after_wake) {
+        diagnosticLog("ui-ps-connect", "constructor name=%s after_wake=%d",
+                      console_name_.c_str(), after_wake_ ? 1 : 0);
     }
 
     ~PsConnectActivity() override {
@@ -204,6 +217,7 @@ public:
         auto controller = controller_;
         auto manager = manager_;
         const bool remote = remote_;
+        const bool after_wake = after_wake_;
         controller_->setLoginPinCallback([this, context](bool incorrect) {
             brls::sync([this, context, incorrect]() {
                 if (!context->alive.load()) return;
@@ -218,7 +232,7 @@ public:
                 if (state == app::StreamState::Streaming) openStream();
             });
         });
-        brls::sync([this, context, controller, manager, remote]() {
+        brls::sync([this, context, controller, manager, remote, after_wake]() {
             if (!context->alive.load() || started_.exchange(true)) return;
             if (context->cancel_requested.load()) {
                 context->connect_worker_done = true;
@@ -227,7 +241,7 @@ public:
             }
             auto* status = status_;
             bool worker = lunar::platform::startNetworkWorker("ps-connect",
-                [context, controller, manager, remote, status]() {
+                [context, controller, manager, remote, after_wake, status]() {
                     PsConnectWorkerFinalizer finalizer(context, controller);
                     bool ok = true;
                     std::string error;
@@ -316,6 +330,92 @@ public:
                                     controller->lastPsnRefreshSessionExpired()) {
                                     auth_error_kind =
                                         ps::PsnAuthErrorKind::SessionExpired;
+                                }
+                            }
+
+                            // A PS5 that was just woken often reports ready on
+                            // the network before Remote Play starts listening.
+                            // The first session request is then refused; retry
+                            // for a bounded time instead of treating it as a
+                            // fatal error. This is intentionally limited to the
+                            // wake-triggered connect path.
+                            if (after_wake &&
+                                (ok || isTransientPsSessionError(error))) {
+                                static constexpr int kRetryDelaysMs[] = {
+                                    3000, 5000, 8000, 13000};
+                                constexpr int kMaxRetries =
+                                    static_cast<int>(sizeof(kRetryDelaysMs) /
+                                                     sizeof(kRetryDelaysMs[0]));
+                                for (int retry = 0;; ++retry) {
+                                    bool errored = false;
+                                    bool streaming = false;
+                                    const auto deadline =
+                                        std::chrono::steady_clock::now() +
+                                        std::chrono::seconds(12);
+                                    while (!psConnectCancelled(context)) {
+                                        const auto state = controller->getState();
+                                        if (state == app::StreamState::Streaming) {
+                                            streaming = true;
+                                            break;
+                                        }
+                                        if (state == app::StreamState::Error ||
+                                            state == app::StreamState::Disconnected) {
+                                            errored = true;
+                                            break;
+                                        }
+                                        if (std::chrono::steady_clock::now() >= deadline) {
+                                            break;
+                                        }
+                                        std::this_thread::sleep_for(
+                                            std::chrono::milliseconds(50));
+                                    }
+                                    if (streaming) {
+                                        ok = true;
+                                        break;
+                                    }
+                                    if (psConnectCancelled(context)) {
+                                        ok = false;
+                                        break;
+                                    }
+                                    if (!errored) break; // still connecting: let the UI own it
+                                    error = controller->lastError();
+                                    if (!isTransientPsSessionError(error) ||
+                                        retry >= kMaxRetries) {
+                                        ok = false;
+                                        break;
+                                    }
+                                    diagnosticLog("ui-ps-connect",
+                                        "retrying transient session error attempt=%d detail=%s",
+                                        retry + 1, error.c_str());
+                                    lunar::persistentEventLog("ps-connect-retry",
+                                        "attempt=%d delay_ms=%d detail=%s",
+                                        retry + 1,
+                                        kRetryDelaysMs[retry], error.c_str());
+                                    const int max_retries = kMaxRetries;
+                                    brls::sync([context, status, retry, max_retries]() {
+                                        if (!context->alive.load() || !status) return;
+                                        status->setText(brls::getStr(
+                                            "lunarnx/ps/connect_retrying",
+                                            retry + 1, max_retries));
+                                    });
+                                    const int delay_ms = kRetryDelaysMs[retry];
+                                    for (int waited = 0; waited < delay_ms &&
+                                         !psConnectCancelled(context); waited += 50) {
+                                        std::this_thread::sleep_for(
+                                            std::chrono::milliseconds(50));
+                                    }
+                                    if (psConnectCancelled(context)) {
+                                        ok = false;
+                                        break;
+                                    }
+                                    ok = controller->resumeAfterForeground(
+                                        [context]() {
+                                            return psConnectCancelled(context);
+                                        });
+                                    if (!ok) {
+                                        error = controller->lastError();
+                                        if (!isTransientPsSessionError(error)) break;
+                                    }
                                 }
                             }
                         } else if (context->cancel_requested.load()) {
@@ -436,6 +536,7 @@ private:
     brls::Label* status_ = nullptr;
     std::shared_ptr<PsConnectContext> context_ =
         std::make_shared<PsConnectContext>();
+    bool after_wake_ = false;
     std::atomic<bool> started_{false};
     std::atomic<bool> finished_{false};
 };
@@ -1085,7 +1186,7 @@ bool PsActivity::completePendingWake(const std::vector<ps::PsConsole>& hosts) {
         action_status_->setText(brls::getStr("lunarnx/ps/wake_ready"));
     }
     rebuildConsoleList(hosts);
-    connectToConsole(host);
+    connectToConsole(host, true);
     return true;
 }
 
@@ -1185,7 +1286,7 @@ void PsActivity::wakeupConsole(const ps::PsConsole& host) {
     }
 }
 
-void PsActivity::connectToConsole(const ps::PsConsole& host) {
+void PsActivity::connectToConsole(const ps::PsConsole& host, bool after_wake) {
     diagnosticLog("ui-ps", "connectToConsole begin source=%s name=%s local=%s remote=%s",
                   source_ == PsConsoleSource::Local ? "local" : "remote",
                   host.nickname.c_str(),
@@ -1233,7 +1334,8 @@ void PsActivity::connectToConsole(const ps::PsConsole& host) {
     diagnosticLog("ui-ps", "pushing PsConnectActivity");
     brls::Application::pushActivity(
         new PsConnectActivity(controller, ps_manager_, requested_remote,
-            host.nickname.empty() ? brls::getStr("lunarnx/ps/console_default") : host.nickname),
+            host.nickname.empty() ? brls::getStr("lunarnx/ps/console_default") : host.nickname,
+            after_wake),
         brls::TransitionAnimation::NONE);
     diagnosticLog("ui-ps", "PsConnectActivity push complete");
 }

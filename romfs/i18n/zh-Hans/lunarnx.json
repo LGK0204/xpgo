@@ -247,7 +247,10 @@
   "network_section": "网络",
   "network_section_detail": "外网连接与 NAT 诊断",
   "network_diagnostics": "网络诊断",
-  "network_diagnostics_detail": "检查本地网络、外网连通性与 UDP 映射"
+  "network_diagnostics_detail": "检查本地网络、外网连通性与 UDP 映射",
+  "exit_shortcut": "退出串流快捷键",
+  "exit_shortcut_saved": "退出快捷键已设为 {}",
+  "exit_shortcut_save_failed": "退出快捷键保存失败"
  },
  "button_mapping": {
   "xbox_title": "Xbox 按键映射",
@@ -257,7 +260,7 @@
   "capture_hint": "松开按键后自动保存",
   "wait_release": "请先松开所有按键...",
   "press_buttons": "可以开始输入",
-  "reserved_chord": "Minus + Plus 是安全断开串流的保留快捷键，请使用其他组合。",
+  "reserved_chord": "{} 是当前的退出串流快捷键，请使用其他组合。",
   "not_mapped": "未映射",
   "conflict": "冲突",
   "reset_all": "全部恢复默认",
@@ -327,8 +330,8 @@
   "stop_action_plus": "停止串流组合键 Plus",
   "stop_action_minus": "停止串流组合键 Minus",
   "stop_title": "停止串流",
-  "stop_confirm": "再次按 - + 停止串流",
-  "stop_cancel_hint": "（等待 3 秒可取消确认）",
+  "stop_confirm": "再按 {} 或按 A 结束串流",
+  "stop_cancel_hint": "按 B 取消 · 3 秒后自动关闭",
   "stopping": "正在断开串流…",
   "menu_title": "串流快捷菜单",
   "menu_hint": "从屏幕右缘向左滑动打开；按 B 或向右滑动关闭。",
@@ -349,7 +352,20 @@
   "resume_failed": "串流已断开，重新连接失败。",
   "menu_disconnect": "断开串流",
   "menu_disconnect_confirm": "再次点击确认断开",
-  "controls_hint": "按 - + 两次停止串流；从屏幕右缘左滑打开菜单"
+  "controls_hint": "按 {} 打开退出确认；顶部下滑调画质；右缘左滑打开菜单",
+  "stop_action_confirm": "确认结束串流",
+  "stop_action_cancel": "取消结束串流",
+  "quality_title": "画面质量",
+  "quality_hint": "更改分辨率或码率后将重新连接当前串流",
+  "quality_resolution": "分辨率：{}",
+  "quality_bitrate": "码率：{} Mbps",
+  "quality_apply": "应用并重新连接",
+  "quality_cancel": "不应用",
+  "quality_close": "关闭画质面板",
+  "quality_close_hint": "按 B 关闭",
+  "quality_reconnecting": "正在重新连接串流…",
+  "quality_save_failed": "画质设置保存失败",
+  "quality_reconnect_failed": "重新连接失败，正在结束串流"
  },
  "perf": {
   "title": "串流性能",
@@ -491,7 +507,8 @@
   "reg_pairing": "正在与 PlayStation 配对...",
   "reg_success": "配对成功!",
   "reg_failed": "配对失败:{0}。请重试。",
-  "signed_in_as": "已登录:{0}"
+  "signed_in_as": "已登录:{0}",
+  "connect_retrying": "PS5 正在准备 Remote Play，正在重试（{0}/{1}）…"
  },
  "about": {
   "subtitle": "Xbox & PlayStation 串流 · 基于 LunarNX",

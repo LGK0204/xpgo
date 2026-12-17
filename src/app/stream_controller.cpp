@@ -1283,6 +1283,29 @@ bool StreamController::resumeAfterForeground(
     return startStreamWithProfile(profile, options, std::move(cancel));
 }
 
+bool StreamController::restartWithQuality(int width, int height,
+                                            int bitrate_kbps,
+                                            CancelCallback cancel) {
+    if (width <= 0 || height <= 0 || bitrate_kbps <= 0) return false;
+    if (cancel && cancel()) return false;
+    StreamProfile profile;
+    stream::MediaPipelineOptions options;
+    {
+        std::lock_guard<std::mutex> lock(stream_lifecycle_mutex_);
+        if (!has_active_profile_) return false;
+        profile = active_profile_;
+        options = active_media_options_;
+    }
+    profile.width = width;
+    profile.height = height;
+    profile.bitrate_kbps = bitrate_kbps;
+    profile.os_name = height >= 1080 ? "windows" : "android";
+    lunar::diagnosticLog("stream-controller",
+                         "quality restart width=%d height=%d bitrate_kbps=%d",
+                         width, height, bitrate_kbps);
+    return startStreamWithProfile(profile, options, std::move(cancel));
+}
+
 void StreamController::update() {
     if (state_.load() != StreamState::Streaming) {
         return;

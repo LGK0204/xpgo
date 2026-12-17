@@ -77,7 +77,7 @@ private:
     void pairConsole(const ps::PsConsole& host);
     void pairConsoleWithTarget(const ps::PsConsole& host, int target);
     void wakeupConsole(const ps::PsConsole& host);
-    void connectToConsole(const ps::PsConsole& host);
+    void connectToConsole(const ps::PsConsole& host, bool after_wake = false);
     void showRemotePlayHelp();
     void handleAccountAction();
     void confirmSignOut();

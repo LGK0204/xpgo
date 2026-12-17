@@ -2,6 +2,7 @@
 #include "stream_settings_activity.h"
 
 #include "button_mapping_activity.h"
+#include "exit_shortcut_ui.h"
 #include "network_diagnostics_activity.h"
 #include "i18n.h"
 #include "ui_style.h"
@@ -372,6 +373,7 @@ brls::View* StreamSettingsActivity::createContentView() {
             }
         });
     app_card->addView(language);
+    app_card->addView(makeExitShortcutSelector());
     root->addView(app_card);
     }
 
@@ -532,6 +534,7 @@ brls::View* StreamSettingsActivity::createContentView() {
         return true;
     });
     controller_card->addView(button_mapping);
+    controller_card->addView(makeExitShortcutSelector());
     root->addView(controller_card);
     }
 

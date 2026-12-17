@@ -59,6 +59,8 @@ public:
     input::StreamInputRouter& inputRouter() override { return input_router_; }
     void requestPlatformHomeButton() override { ps_button_requested_ = true; }
     bool resumeAfterForeground(CancelCallback cancel = {}) override;
+    bool restartWithQuality(int width, int height, int bitrate_kbps,
+                            CancelCallback cancel = {}) override;
     app::TouchpadFeedback getTouchpadFeedback() const override;
     void update() override;
     void presentVideoFrame() override;

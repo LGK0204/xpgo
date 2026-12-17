@@ -13,6 +13,7 @@
 #include <switch.h>
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <exception>
 #include <sstream>
 #include <utility>
@@ -20,17 +21,10 @@
 namespace lunar::ui {
 namespace {
 
-bool isExitComboPressed() {
-    PadState pad{};
-    padConfigureInput(1, HidNpadStyleSet_NpadStandard);
-    padInitializeDefault(&pad);
-    padUpdate(&pad);
-    u64 buttons = padGetButtons(&pad);
-    return (buttons & HidNpadButton_Minus) && (buttons & HidNpadButton_Plus);
-}
-
 constexpr float kQuickMenuEdgeWidth = 96.0f;
 constexpr float kQuickMenuSwipeDistance = 120.0f;
+constexpr float kQualityMenuTopEdgeHeight = 96.0f;
+constexpr float kQualityMenuSwipeDistance = 100.0f;
 constexpr auto kQuickDisconnectConfirmWindow = std::chrono::seconds(3);
 constexpr auto kSlowStreamStopThreshold = std::chrono::seconds(3);
 
@@ -334,7 +328,9 @@ brls::View* StreamView::createContentView() {
             }
             if (status.state != brls::GestureState::END) return;
             const float distance = status.position.x - swipe_start_x_;
-            if (!quick_menu_visible_ &&
+            if (!quick_menu_visible_ && !quality_menu_visible_ &&
+                !quality_reconnect_running_.load() && !child_activity_visible_ &&
+                !exit_pending_.load() &&
                 swipe_start_x_ >= brls::Application::ORIGINAL_WINDOW_WIDTH - kQuickMenuEdgeWidth &&
                 distance <= -kQuickMenuSwipeDistance) {
                 setQuickMenuVisible(true);
@@ -345,28 +341,44 @@ brls::View* StreamView::createContentView() {
         },
         brls::PanAxis::HORIZONTAL));
 
-    // Minus + Plus: stop with double-press confirmation. Keep single Minus as Xbox View.
-    auto stop_handler = [this](brls::View*) -> bool {
-        if (!isExitComboPressed()) return false;
-        auto now = std::chrono::steady_clock::now();
-        const bool confirmed = exit_pending_.load() &&
-            std::chrono::duration_cast<std::chrono::seconds>(
-                now - exit_press_time_).count() < 3;
-        exit_pending_ = true;
-        updateInputOwnership();
-        if (confirmed) {
+    // Swipe down from the top edge for a compact quality panel (resolution
+    // and bitrate). Choosing Apply rebuilds the current session with the new
+    // profile, so it works for both Xbox and PlayStation streams.
+    root->addGestureRecognizer(new brls::PanGestureRecognizer(
+        [this](brls::PanGestureStatus status, brls::Sound*) {
+            if (status.state == brls::GestureState::UNSURE) {
+                swipe_start_y_ = status.position.y;
+                return;
+            }
+            if (status.state != brls::GestureState::END) return;
+            const float distance = status.position.y - swipe_start_y_;
+            if (!quality_menu_visible_ && !quick_menu_visible_ &&
+                !quality_reconnect_running_.load() && !child_activity_visible_ &&
+                !exit_pending_.load() &&
+                swipe_start_y_ <= kQualityMenuTopEdgeHeight &&
+                distance >= kQualityMenuSwipeDistance) {
+                setQualityMenuVisible(true);
+            }
+        },
+        brls::PanAxis::VERTICAL));
+
+    // The configured exit chord is detected in runLoop via a raw PadState.
+    // Once the confirmation overlay is visible, A confirms and B cancels.
+    root->registerAction(brls::getStr("lunarnx/stream/stop_action_confirm"),
+        brls::ControllerButton::BUTTON_A,
+        [this](brls::View*) -> bool {
+            if (!exit_pending_.load()) return false;
             running_ = false;
             stopAndReturn();
             return true;
-        }
-        exit_press_time_ = now;
-        if (confirm_box_) confirm_box_->setVisibility(brls::Visibility::VISIBLE);
-        return true;
-    };
-    root->registerAction(brls::getStr("lunarnx/stream/stop_action_plus"),
-        brls::ControllerButton::BUTTON_START, stop_handler);
-    root->registerAction(brls::getStr("lunarnx/stream/stop_action_minus"),
-        brls::ControllerButton::BUTTON_BACK, stop_handler);
+        });
+    root->registerAction(brls::getStr("lunarnx/stream/stop_action_cancel"),
+        brls::ControllerButton::BUTTON_B,
+        [this](brls::View*) -> bool {
+            if (!exit_pending_.load()) return false;
+            cancelExitConfirmation();
+            return true;
+        });
 
     if (stream::usesZeroCopyRender(runtime_->getDefaultVideoBackend())) {
         auto* hardware_video = new HardwareVideoView(runtime_, terminal_stop_);
@@ -552,6 +564,108 @@ brls::View* StreamView::createContentView() {
     root->addView(quick_menu_);
     updatePerformanceVisibility();
 
+    quality_menu_ = new brls::Box(brls::Axis::COLUMN);
+    quality_menu_->setWidth(520);
+    quality_menu_->setHeight(500);
+    quality_menu_->setPadding(28, 32, 24, 32);
+    quality_menu_->setBackgroundColor(nvgRGBA(14, 16, 24, 235));
+    quality_menu_->setBorderThickness(1);
+    quality_menu_->setBorderColor(p.border);
+    quality_menu_->setCornerRadius(28);
+    quality_menu_->setVisibility(brls::Visibility::GONE);
+    quality_menu_->detach();
+    quality_menu_->setDetachedPosition(
+        (brls::Application::ORIGINAL_WINDOW_WIDTH - 520) / 2,
+        (brls::Application::ORIGINAL_WINDOW_HEIGHT - 500) / 2);
+    quality_menu_->registerAction(brls::getStr("lunarnx/stream/quality_close"),
+        brls::ControllerButton::BUTTON_B,
+        [this](brls::View*) -> bool {
+            setQualityMenuVisible(false);
+            return true;
+        });
+
+    auto* quality_title = new brls::Label();
+    quality_title->setText(brls::getStr("lunarnx/stream/quality_title"));
+    quality_title->setFontSize(25);
+    quality_title->setTextColor(p.accent);
+    quality_title->setHeight(48);
+    quality_menu_->addView(quality_title);
+
+    auto* quality_hint = new brls::Label();
+    quality_hint->setText(brls::getStr("lunarnx/stream/quality_hint"));
+    quality_hint->setFontSize(13);
+    quality_hint->setTextColor(p.text_muted);
+    quality_hint->setHeight(42);
+    quality_menu_->addView(quality_hint);
+
+    quality_resolution_button_ = new brls::Button();
+    quality_resolution_button_->setHeight(60);
+    quality_resolution_button_->setStyle(&brls::BUTTONSTYLE_DEFAULT);
+    quality_resolution_button_->setCornerRadius(18);
+    quality_resolution_button_->setHighlightCornerRadius(20);
+    quality_resolution_button_->registerClickAction([this](brls::View*) -> bool {
+        quality_height_ = quality_height_ >= 1080 ? 720 : 1080;
+        quality_width_ = quality_height_ >= 1080 ? 1920 : 1280;
+        updateQualityButtons();
+        return true;
+    });
+    quality_menu_->addView(quality_resolution_button_);
+
+    quality_bitrate_button_ = new brls::Button();
+    quality_bitrate_button_->setHeight(60);
+    quality_bitrate_button_->setStyle(&brls::BUTTONSTYLE_DEFAULT);
+    quality_bitrate_button_->setCornerRadius(18);
+    quality_bitrate_button_->setHighlightCornerRadius(20);
+    quality_bitrate_button_->registerClickAction([this](brls::View*) -> bool {
+        static constexpr int kBitrates[] = {10000, 20000, 30000};
+        int nearest = 0;
+        int best = 1 << 30;
+        for (int i = 0; i < 3; ++i) {
+            const int delta = std::abs(quality_bitrate_kbps_ - kBitrates[i]);
+            if (delta < best) { best = delta; nearest = i; }
+        }
+        quality_bitrate_kbps_ = kBitrates[(nearest + 1) % 3];
+        updateQualityButtons();
+        return true;
+    });
+    quality_menu_->addView(quality_bitrate_button_);
+
+    auto* apply_button = new brls::Button();
+    apply_button->setHeight(58);
+    apply_button->setStyle(&brls::BUTTONSTYLE_DEFAULT);
+    apply_button->setCornerRadius(18);
+    apply_button->setHighlightCornerRadius(20);
+    apply_button->setText(brls::getStr("lunarnx/stream/quality_apply"));
+    apply_button->setTextColor(p.accent);
+    apply_button->registerClickAction([this](brls::View*) -> bool {
+        applyQualitySettings();
+        return true;
+    });
+    apply_button->setMarginTop(14);
+    quality_menu_->addView(apply_button);
+
+    auto* cancel_button = new brls::Button();
+    cancel_button->setHeight(52);
+    cancel_button->setStyle(&brls::BUTTONSTYLE_BORDERED);
+    cancel_button->setCornerRadius(18);
+    cancel_button->setHighlightCornerRadius(20);
+    cancel_button->setText(brls::getStr("lunarnx/stream/quality_cancel"));
+    cancel_button->registerClickAction([this](brls::View*) -> bool {
+        setQualityMenuVisible(false);
+        return true;
+    });
+    cancel_button->setMarginTop(6);
+    quality_menu_->addView(cancel_button);
+
+    auto* quality_close_hint = new brls::Label();
+    quality_close_hint->setText(brls::getStr("lunarnx/stream/quality_close_hint"));
+    quality_close_hint->setFontSize(12);
+    quality_close_hint->setTextColor(p.text_muted);
+    quality_close_hint->setHeight(36);
+    quality_close_hint->setHorizontalAlign(brls::HorizontalAlign::CENTER);
+    quality_menu_->addView(quality_close_hint);
+    root->addView(quality_menu_);
+
     // Exit confirmation — absolutely positioned at center
     confirm_box_ = new brls::Box(brls::Axis::COLUMN);
     confirm_box_->setBackgroundColor(p.stream_overlay);
@@ -578,7 +692,9 @@ brls::View* StreamView::createContentView() {
     confirm_box_->addView(confirm_title);
 
     auto* confirm_text = new brls::Label();
-    confirm_text->setText(brls::getStr("lunarnx/stream/stop_confirm"));
+    confirm_text_ = confirm_text;
+    confirm_text->setText(brls::getStr("lunarnx/stream/stop_confirm",
+        input::formatHidButtonMask(input::currentExitChord())));
     confirm_text->setFontSize(18);
     confirm_text->setTextColor(nvgRGBA(255, 255, 255, 255));
     confirm_text->setHorizontalAlign(brls::HorizontalAlign::CENTER);
@@ -586,6 +702,7 @@ brls::View* StreamView::createContentView() {
     confirm_box_->addView(confirm_text);
 
     auto* confirm_hint = new brls::Label();
+    confirm_hint_ = confirm_hint;
     confirm_hint->setText(brls::getStr("lunarnx/stream/stop_cancel_hint"));
     confirm_hint->setFontSize(12);
     confirm_hint->setTextColor(nvgRGBA(140, 140, 140, 255));
@@ -633,6 +750,44 @@ brls::View* StreamView::createContentView() {
     }
 
     return root;
+}
+
+void StreamView::handleExitShortcut() {
+    if (!alive_->load() || terminal_stop_->load()) return;
+    if (backgrounded_.load() || foreground_recovery_running_.load() ||
+        quality_reconnect_running_.load() || quick_menu_visible_ ||
+        quality_menu_visible_ || child_activity_visible_) {
+        return;
+    }
+    const auto now = std::chrono::steady_clock::now();
+    if (exit_pending_.load() &&
+        now - exit_press_time_ < std::chrono::seconds(3)) {
+        running_ = false;
+        stopAndReturn();
+        return;
+    }
+    exit_pending_ = true;
+    exit_press_time_ = now;
+    updateInputOwnership();
+    if (confirm_box_) {
+        if (confirm_text_) {
+            confirm_text_->setText(brls::getStr(
+                "lunarnx/stream/stop_confirm",
+                input::formatHidButtonMask(input::currentExitChord())));
+        }
+        if (confirm_hint_) {
+            confirm_hint_->setText(brls::getStr("lunarnx/stream/stop_cancel_hint"));
+        }
+        if (content_root_) brls::Application::giveFocus(content_root_);
+        confirm_box_->setVisibility(brls::Visibility::VISIBLE);
+    }
+}
+
+void StreamView::cancelExitConfirmation() {
+    if (!exit_pending_.exchange(false)) return;
+    updateInputOwnership();
+    if (confirm_box_) confirm_box_->setVisibility(brls::Visibility::GONE);
+    if (content_root_) brls::Application::giveFocus(content_root_);
 }
 
 void StreamView::showStoppingOverlay() {
@@ -752,6 +907,205 @@ void StreamView::stopAndReturn() {
     }
 }
 
+void StreamView::setQualityMenuVisible(bool visible) {
+    if (!quality_menu_ || quality_menu_visible_ == visible) return;
+    if (visible) {
+        if (quick_menu_visible_ || child_activity_visible_ ||
+            exit_pending_.load() || backgrounded_.load() ||
+            foreground_recovery_running_.load() ||
+            quality_reconnect_running_.load()) {
+            return;
+        }
+        refreshQualitySelection();
+    }
+    quality_menu_visible_ = visible;
+    quality_menu_->setVisibility(
+        visible ? brls::Visibility::VISIBLE : brls::Visibility::GONE);
+    updateInputOwnership();
+    if (visible && quality_resolution_button_) {
+        brls::Application::giveFocus(quality_resolution_button_);
+    } else if (!visible && content_root_) {
+        brls::Application::giveFocus(content_root_);
+    }
+}
+
+void StreamView::refreshQualitySelection() {
+    if (runtime_->getStreamPlatform() == app::StreamPlatform::PlayStation) {
+        const auto settings = loadPsSettings();
+        quality_width_ = settings.width;
+        quality_height_ = settings.height;
+        quality_bitrate_kbps_ = settings.bitrate_kbps;
+    } else {
+        const auto settings = loadStreamSettings();
+        quality_width_ = settings.width;
+        quality_height_ = settings.height;
+        quality_bitrate_kbps_ = settings.bitrate_kbps;
+    }
+    if (quality_height_ >= 1080) {
+        quality_width_ = 1920;
+        quality_height_ = 1080;
+    } else {
+        quality_width_ = 1280;
+        quality_height_ = 720;
+    }
+    quality_initial_width_ = quality_width_;
+    quality_initial_height_ = quality_height_;
+    quality_initial_bitrate_kbps_ = quality_bitrate_kbps_;
+    updateQualityButtons();
+}
+
+void StreamView::updateQualityButtons() {
+    if (quality_resolution_button_) {
+        quality_resolution_button_->setText(brls::getStr(
+            "lunarnx/stream/quality_resolution",
+            quality_height_ >= 1080 ? "1080p" : "720p"));
+    }
+    if (quality_bitrate_button_) {
+        quality_bitrate_button_->setText(brls::getStr(
+            "lunarnx/stream/quality_bitrate",
+            quality_bitrate_kbps_ / 1000));
+    }
+}
+
+void StreamView::applyQualitySettings() {
+    if (!quality_menu_ || quality_reconnect_running_.load()) return;
+    const bool changed = quality_width_ != quality_initial_width_ ||
+        quality_height_ != quality_initial_height_ ||
+        quality_bitrate_kbps_ != quality_initial_bitrate_kbps_;
+    if (!changed) {
+        setQualityMenuVisible(false);
+        return;
+    }
+
+    bool saved = false;
+    if (runtime_->getStreamPlatform() == app::StreamPlatform::PlayStation) {
+        auto settings = loadPsSettings();
+        settings.width = quality_width_;
+        settings.height = quality_height_;
+        settings.bitrate_kbps = quality_bitrate_kbps_;
+        saved = savePsSettings(settings);
+    } else {
+        auto settings = loadStreamSettings();
+        settings.width = quality_width_;
+        settings.height = quality_height_;
+        settings.bitrate_kbps = quality_bitrate_kbps_;
+        saved = saveStreamSettings(settings);
+    }
+    if (!saved) {
+        brls::Application::notify(
+            brls::getStr("lunarnx/stream/quality_save_failed"));
+        return;
+    }
+
+    setQualityMenuVisible(false);
+    quality_reconnect_worker_done_ = false;
+    quality_reconnect_running_ = true;
+    updateInputOwnership();
+    showQualityReconnectOverlay();
+
+    auto runtime = runtime_;
+    auto alive = alive_;
+    auto terminal = terminal_stop_;
+    const int width = quality_width_;
+    const int height = quality_height_;
+    const int bitrate_kbps = quality_bitrate_kbps_;
+    auto cancelled = [alive, terminal]() {
+        return !alive->load() || terminal->load();
+    };
+    const bool started = lunar::platform::startNetworkWorker(
+        "quality-stream", [this, runtime, alive, terminal, width, height,
+                           bitrate_kbps, cancelled]() {
+            bool ok = false;
+            try {
+                ok = !cancelled() &&
+                    runtime->restartWithQuality(width, height, bitrate_kbps,
+                                                cancelled);
+            } catch (const std::exception& e) {
+                lunar::diagnosticLog("stream-view",
+                                     "quality restart exception: %s", e.what());
+            } catch (...) {
+                lunar::diagnosticLog("stream-view",
+                                     "quality restart unknown exception");
+            }
+            brls::sync([this, alive, terminal, ok]() {
+                if (!alive->load() || terminal->load()) return;
+                quality_reconnect_worker_done_ = true;
+                if (!ok) {
+                    quality_reconnect_running_ = false;
+                    hideQualityReconnectOverlay();
+                    updateInputOwnership();
+                    brls::Application::notify(
+                        brls::getStr("lunarnx/stream/quality_reconnect_failed"));
+                    stopAndReturn();
+                }
+            });
+        });
+    if (!started) {
+        quality_reconnect_running_ = false;
+        quality_reconnect_worker_done_ = true;
+        hideQualityReconnectOverlay();
+        updateInputOwnership();
+        brls::Application::notify(
+            brls::getStr("lunarnx/stream/quality_reconnect_failed"));
+    }
+}
+
+void StreamView::showQualityReconnectOverlay() {
+    if (quality_reconnect_overlay_) {
+        quality_reconnect_overlay_->setVisibility(brls::Visibility::VISIBLE);
+        return;
+    }
+    if (!content_root_) return;
+    const auto& p = uiPalette();
+    quality_reconnect_overlay_ = new brls::Box(brls::Axis::COLUMN);
+    quality_reconnect_overlay_->setWidth(brls::Application::ORIGINAL_WINDOW_WIDTH);
+    quality_reconnect_overlay_->setHeight(brls::Application::ORIGINAL_WINDOW_HEIGHT);
+    quality_reconnect_overlay_->setBackgroundColor(nvgRGBA(0, 0, 0, 176));
+    quality_reconnect_overlay_->setAlignItems(brls::AlignItems::CENTER);
+    quality_reconnect_overlay_->setJustifyContent(brls::JustifyContent::CENTER);
+    quality_reconnect_overlay_->setVisibility(brls::Visibility::GONE);
+    quality_reconnect_overlay_->detach();
+    quality_reconnect_overlay_->setDetachedPosition(0, 0);
+
+    auto* card = new brls::Box(brls::Axis::COLUMN);
+    card->setWidth(480);
+    card->setHeight(220);
+    card->setPadding(28, 30, 28, 30);
+    card->setBackgroundColor(p.card);
+    card->setBorderThickness(1);
+    card->setBorderColor(p.accent);
+    card->setCornerRadius(22);
+    card->setAlignItems(brls::AlignItems::CENTER);
+    card->setJustifyContent(brls::JustifyContent::CENTER);
+
+    auto* spinner = new brls::ProgressSpinner(brls::ProgressSpinnerSize::LARGE);
+    spinner->setWidth(72);
+    spinner->setHeight(72);
+    spinner->setMarginBottom(20);
+    card->addView(spinner);
+
+    auto* label = new brls::Label();
+    label->setWidth(420);
+    label->setHeight(48);
+    label->setText(brls::getStr("lunarnx/stream/quality_reconnecting"));
+    label->setFontSize(20);
+    label->setTextColor(p.text);
+    label->setHorizontalAlign(brls::HorizontalAlign::CENTER);
+    label->setVerticalAlign(brls::VerticalAlign::CENTER);
+    card->addView(label);
+
+    quality_reconnect_overlay_->addView(card);
+    content_root_->addView(quality_reconnect_overlay_,
+                           content_root_->getChildren().size());
+    quality_reconnect_overlay_->setVisibility(brls::Visibility::VISIBLE);
+}
+
+void StreamView::hideQualityReconnectOverlay() {
+    if (quality_reconnect_overlay_) {
+        quality_reconnect_overlay_->setVisibility(brls::Visibility::GONE);
+    }
+}
+
 void StreamView::setQuickMenuVisible(bool visible) {
     if (!quick_menu_ || quick_menu_visible_ == visible) return;
     quick_menu_visible_ = visible;
@@ -771,9 +1125,9 @@ void StreamView::setQuickMenuVisible(bool visible) {
 }
 
 void StreamView::updateInputOwnership() {
-    const bool ui_owns_input = quick_menu_visible_ || child_activity_visible_ ||
-        exit_pending_.load() || backgrounded_.load() ||
-        foreground_recovery_running_.load();
+    const bool ui_owns_input = quick_menu_visible_ || quality_menu_visible_ ||
+        child_activity_visible_ || exit_pending_.load() || backgrounded_.load() ||
+        foreground_recovery_running_.load() || quality_reconnect_running_.load();
     runtime_->inputRouter().setOwner(ui_owns_input
         ? input::StreamInputOwner::Ui
         : input::StreamInputOwner::Game);
@@ -800,8 +1154,9 @@ void StreamView::onResume() {
     if (content_root_) brls::Application::giveFocus(content_root_);
     if (!controls_hint_shown_) {
         controls_hint_shown_ = true;
-        brls::Application::notify(
-            brls::getStr("lunarnx/stream/controls_hint"));
+        brls::Application::notify(brls::getStr(
+            "lunarnx/stream/controls_hint",
+            input::formatHidButtonMask(input::currentExitChord())));
     }
 }
 
@@ -841,11 +1196,32 @@ void StreamView::handleQuickDisconnect() {
 
 void StreamView::runLoop() {
     using namespace std::chrono;
+    PadState exit_pad{};
+    padConfigureInput(1, HidNpadStyleSet_NpadStandard);
+    padInitializeDefault(&exit_pad);
+    bool exit_chord_down = false;
     auto last_stats = steady_clock::now();
+    auto last_ui = last_stats;
     uint32_t last_frames = 0;
     while (running_) {
-        std::this_thread::sleep_for(milliseconds(500));
+        std::this_thread::sleep_for(milliseconds(50));
+
+        padUpdate(&exit_pad);
+        const uint64_t raw_buttons = padGetButtons(&exit_pad);
+        const uint64_t exit_chord = input::currentExitChord();
+        const bool chord_down = exit_chord != 0 &&
+            (raw_buttons & exit_chord) == exit_chord;
+        if (chord_down && !exit_chord_down) {
+            auto alive = alive_;
+            brls::sync([this, alive]() {
+                if (alive->load()) handleExitShortcut();
+            });
+        }
+        exit_chord_down = chord_down;
+
         const auto now = steady_clock::now();
+        if (now - last_ui < milliseconds(500)) continue;
+        last_ui = now;
 
         auto& p = runtime_->getPerfStats();
         uint32_t frames = p.video_frames.load();
@@ -881,9 +1257,7 @@ void StreamView::runLoop() {
                 if (exit_pending_.load() &&
                     std::chrono::duration_cast<std::chrono::seconds>(
                         now - exit_press_time_).count() >= 3) {
-                    exit_pending_ = false;
-                    updateInputOwnership();
-                    if (confirm_box_) confirm_box_->setVisibility(brls::Visibility::GONE);
+                    cancelExitConfirmation();
                 }
             });
         }
@@ -907,8 +1281,36 @@ void StreamView::runLoop() {
 
         // Detect disconnect/error
         auto state = runtime_->getState();
+        if (quality_reconnect_running_.load()) {
+            if (state == app::StreamState::Streaming &&
+                quality_reconnect_worker_done_.load()) {
+                auto alive_check = alive_;
+                brls::sync([this, alive_check]() {
+                    if (!alive_check->load()) return;
+                    quality_reconnect_running_ = false;
+                    hideQualityReconnectOverlay();
+                    updateInputOwnership();
+                });
+            } else if (quality_reconnect_worker_done_.load() &&
+                       (state == app::StreamState::Disconnected ||
+                        state == app::StreamState::Error)) {
+                auto alive_check = alive_;
+                brls::sync([this, alive_check]() {
+                    if (!alive_check->load()) return;
+                    quality_reconnect_running_ = false;
+                    hideQualityReconnectOverlay();
+                    updateInputOwnership();
+                    brls::Application::notify(
+                        brls::getStr("lunarnx/stream/quality_reconnect_failed"));
+                    running_ = false;
+                    stopAndReturn();
+                });
+                return;
+            }
+        }
         if (!backgrounded_.load() &&
             !foreground_recovery_running_.load() &&
+            !quality_reconnect_running_.load() &&
             (state == app::StreamState::Disconnected ||
              state == app::StreamState::Error)) {
             running_ = false;

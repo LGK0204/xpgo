@@ -81,10 +81,10 @@ GamepadState GamepadReader::read() {
         btns |= kButtonMappingCapture;
     }
 
-    const bool quick_menu_chord =
-        (btns & HidNpadButton_Minus) && (btns & HidNpadButton_Plus);
-    if (quick_menu_chord) {
-        btns &= ~(HidNpadButton_Minus | HidNpadButton_Plus);
+    const uint64_t exit_chord = currentExitChord();
+    if (exit_chord != 0 && (btns & exit_chord) == exit_chord) {
+        // The reserved stream-exit chord must never be delivered to the game.
+        btns &= ~exit_chord;
     }
 
     uint64_t consumed = 0;

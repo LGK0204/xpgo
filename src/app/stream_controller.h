@@ -83,6 +83,8 @@ public:
     input::StreamInputRouter& inputRouter() override { return input_router_; }
     void requestPlatformHomeButton() override;
     bool resumeAfterForeground(CancelCallback cancel = {}) override;
+    bool restartWithQuality(int width, int height, int bitrate_kbps,
+                            CancelCallback cancel = {}) override;
     void requestGuideButton();
     bool consumeGuideButtonRequest();
     void setBaseUrl(const std::string& url) { base_url_ = url; }

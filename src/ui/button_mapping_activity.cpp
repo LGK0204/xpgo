@@ -220,13 +220,14 @@ void ButtonMappingActivity::pollCaptureInput() {
 }
 
 void ButtonMappingActivity::finishCapture() {
-    const uint64_t quick_menu = HidNpadButton_Minus | HidNpadButton_Plus;
-    if ((peak_buttons_ & quick_menu) == quick_menu) {
+    const uint64_t exit_chord = input::currentExitChord();
+    if (exit_chord != 0 && (peak_buttons_ & exit_chord) == exit_chord) {
         peak_buttons_ = 0;
         saw_button_ = false;
         release_frames_ = 0;
-        capture_status_->setText(
-            brls::getStr("lunarnx/button_mapping/reserved_chord"));
+        capture_status_->setText(brls::getStr(
+            "lunarnx/button_mapping/reserved_chord",
+            input::formatHidButtonMask(exit_chord)));
         return;
     }
     mapping_[capture_index_] = peak_buttons_;

@@ -30,10 +30,16 @@ private:
     class PerfOverlay* perf_overlay_ = nullptr;
     brls::Box* content_root_ = nullptr;
     brls::Box* quick_menu_ = nullptr;
+    brls::Box* quality_menu_ = nullptr;
+    brls::Button* quality_resolution_button_ = nullptr;
+    brls::Button* quality_bitrate_button_ = nullptr;
+    brls::Box* quality_reconnect_overlay_ = nullptr;
     brls::Button* performance_button_ = nullptr;
     brls::Button* resume_button_ = nullptr;
     brls::Button* disconnect_button_ = nullptr;
     brls::Box* confirm_box_ = nullptr;
+    brls::Label* confirm_text_ = nullptr;
+    brls::Label* confirm_hint_ = nullptr;
     brls::Box* stopping_overlay_ = nullptr;
     std::thread update_thread_;
     std::atomic<bool> running_{false};
@@ -41,6 +47,8 @@ private:
     std::atomic<bool> backgrounded_{false};
     std::atomic<bool> foreground_recovery_running_{false};
     std::atomic<bool> deferred_stop_{false};
+    std::atomic<bool> quality_reconnect_running_{false};
+    std::atomic<bool> quality_reconnect_worker_done_{false};
     brls::Event<bool>::Subscription focus_subscription_;
 
     std::chrono::steady_clock::time_point exit_press_time_;
@@ -51,13 +59,29 @@ private:
     bool performance_visible_ = false;
     std::atomic<bool> disconnect_armed_{false};
     float swipe_start_x_ = 0.0f;
+    float swipe_start_y_ = 0.0f;
     bool controls_hint_shown_ = false;
+    bool quality_menu_visible_ = false;
+    int quality_width_ = 1280;
+    int quality_height_ = 720;
+    int quality_bitrate_kbps_ = 10000;
+    int quality_initial_width_ = 1280;
+    int quality_initial_height_ = 720;
+    int quality_initial_bitrate_kbps_ = 10000;
 
     void runLoop();
     void setQuickMenuVisible(bool visible);
+    void setQualityMenuVisible(bool visible);
+    void refreshQualitySelection();
+    void updateQualityButtons();
+    void applyQualitySettings();
+    void showQualityReconnectOverlay();
+    void hideQualityReconnectOverlay();
     void updateInputOwnership();
     void updatePerformanceVisibility();
     void handleQuickDisconnect();
+    void handleExitShortcut();
+    void cancelExitConfirmation();
     void showStoppingOverlay();
     void stopAndReturn();
     void handleWindowFocusChanged(bool focused);

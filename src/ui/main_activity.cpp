@@ -305,6 +305,13 @@ brls::View* MainActivity::createContentView() {
 
 void MainActivity::onResume() {
     installStateCallback();
+    // In-stream settings (including the top-edge quality panel) save directly
+    // to config. Refresh the cached launch profile so the next Xbox stream uses
+    // the same resolution/bitrate that was just applied.
+    const auto saved = loadStreamSettings();
+    stream_width_ = saved.width;
+    stream_height_ = saved.height;
+    stream_bitrate_kbps_ = saved.bitrate_kbps;
 }
 
 void MainActivity::installStateCallback() {

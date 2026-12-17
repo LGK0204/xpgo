@@ -247,7 +247,10 @@
   "network_section": "Network",
   "network_section_detail": "Internet connectivity and NAT diagnostics",
   "network_diagnostics": "Network diagnostics",
-  "network_diagnostics_detail": "Check the local network, internet reachability, and UDP mapping"
+  "network_diagnostics_detail": "Check the local network, internet reachability, and UDP mapping",
+  "exit_shortcut": "Exit streaming shortcut",
+  "exit_shortcut_saved": "Exit shortcut set to {}",
+  "exit_shortcut_save_failed": "Failed to save exit shortcut"
  },
  "button_mapping": {
   "xbox_title": "Xbox button mapping",
@@ -257,7 +260,7 @@
   "capture_hint": "Release the buttons to save",
   "wait_release": "Release all buttons...",
   "press_buttons": "Ready for input",
-  "reserved_chord": "Minus + Plus is reserved for safe disconnect. Try another combination.",
+  "reserved_chord": "{} is the current stream-exit shortcut. Use another combo.",
   "not_mapped": "Not mapped",
   "conflict": "Conflict",
   "reset_all": "Reset all to defaults",
@@ -327,8 +330,8 @@
   "stop_action_plus": "Stop Stream Combo Plus",
   "stop_action_minus": "Stop Stream Combo Minus",
   "stop_title": "STOP STREAMING",
-  "stop_confirm": "Press - + again to stop streaming",
-  "stop_cancel_hint": "(wait 3s to cancel)",
+  "stop_confirm": "Press {} again or A to stop streaming",
+  "stop_cancel_hint": "B to cancel · auto-closes after 3s",
   "stopping": "Disconnecting stream…",
   "menu_title": "STREAM MENU",
   "menu_hint": "Open with a left swipe from the right edge. Press B or swipe right to close.",
@@ -349,7 +352,20 @@
   "resume_failed": "Stream disconnected. Reconnect failed.",
   "menu_disconnect": "Disconnect stream",
   "menu_disconnect_confirm": "Tap again to disconnect",
-  "controls_hint": "Press - + twice to stop streaming; swipe from the right edge to open the menu"
+  "controls_hint": "Press {} to confirm exit; swipe down from the top for quality; right edge for the menu",
+  "stop_action_confirm": "Confirm Stop Stream",
+  "stop_action_cancel": "Cancel Stop Stream",
+  "quality_title": "Stream quality",
+  "quality_hint": "Changing resolution or bitrate reconnects the current stream",
+  "quality_resolution": "Resolution: {}",
+  "quality_bitrate": "Bitrate: {} Mbps",
+  "quality_apply": "Apply & Reconnect",
+  "quality_cancel": "Don't apply",
+  "quality_close": "Close quality panel",
+  "quality_close_hint": "B to close",
+  "quality_reconnecting": "Reconnecting stream…",
+  "quality_save_failed": "Failed to save stream quality",
+  "quality_reconnect_failed": "Reconnect failed; ending stream"
  },
  "perf": {
   "title": "STREAM PERFORMANCE",
@@ -491,7 +507,8 @@
   "reg_pairing": "Pairing with PlayStation...",
   "reg_success": "Pairing successful!",
   "reg_failed": "Pairing failed: {0}. Please try again.",
-  "signed_in_as": "Signed in: {0}"
+  "signed_in_as": "Signed in: {0}",
+  "connect_retrying": "PS5 is still preparing Remote Play; retrying ({0}/{1})…"
  },
  "about": {
   "subtitle": "Xbox & PlayStation streaming · based on LunarNX",

@@ -1,6 +1,7 @@
 #ifdef __SWITCH__
 #include "ps_settings_activity.h"
 #include "button_mapping_activity.h"
+#include "exit_shortcut_ui.h"
 #include "ui_style.h"
 #include "../common.h"
 #include <cJSON.h>
@@ -145,7 +146,9 @@ brls::View* PsSettingsActivity::createContentView() {
             input::ButtonMappingProfile::PlayStation));
         return true;
     });
-    controller_card->addView(button_mapping); root->addView(controller_card);
+    controller_card->addView(button_mapping);
+    controller_card->addView(makeExitShortcutSelector());
+    root->addView(controller_card);
     auto* done = new brls::Button(); done->setText(brls::getStr("lunarnx/common/done")); stylePrimaryButton(done); done->setMarginTop(28); done->registerClickAction([this](brls::View*) -> bool { closeSettings(); return true; }); root->addView(done);
     scroll->setContentView(root);
     return makeAppFrame(brls::getStr("lunarnx/ps/settings_title"), scroll);

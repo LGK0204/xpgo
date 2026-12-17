@@ -446,8 +446,13 @@ void PsStreamSession::handleEvent(ChiakiEvent* event) {
             break;
         }
         case CHIAKI_EVENT_QUIT: {
-            const char* reason_str = event->quit.reason_str
-                ? event->quit.reason_str : "unknown";
+            const char* reason_str = event->quit.reason_str;
+            if (!reason_str || !*reason_str) {
+                // reason_str is an optional server-supplied detail. Fall back
+                // to Chiaki's named reason instead of the useless "unknown".
+                reason_str = chiaki_quit_reason_string(event->quit.reason);
+                if (!reason_str || !*reason_str) reason_str = "unknown";
+            }
             diagnosticLog("ps-session",
                 "Quit: reason=%d reason_str=%s ctrl_failed=%d ctrl_session_id=%d stream_switch=%d",
                 static_cast<int>(event->quit.reason),

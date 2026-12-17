@@ -21,10 +21,11 @@ require("RemoteButton::Guide" in mapping and
 require("consumed |= mapping" in reader_impl and
         "return combo || (consumed & mapping) == 0" in reader_impl,
         "a mapped combination must consume its single-button components")
-require("btns &= ~(HidNpadButton_Minus | HidNpadButton_Plus)" in reader_impl and
-        reader_impl.index("btns &= ~(HidNpadButton_Minus | HidNpadButton_Plus)") <
+require("currentExitChord()" in reader_impl and
+        "btns &= ~exit_chord" in reader_impl and
+        reader_impl.index("btns &= ~exit_chord") <
         reader_impl.index("auto mapped"),
-        "the physical quick-menu chord must be reserved before mapping")
+        "the configured stream-exit chord must be reserved before mapping")
 require("menu_xbox_button" in stream_view and
         "runtime_->requestPlatformHomeButton()" in stream_view,
         "the stream menu must expose an Xbox Guide button")
