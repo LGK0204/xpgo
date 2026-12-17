@@ -894,14 +894,25 @@ void PsActivity::onResume() {
         had_psn_session_ = has_session;
     }
 
-    if (!initial_lan_search_started_) {
-        initial_lan_search_started_ = true;
-        auto alive = alive_;
-        brls::sync([this, alive]() {
-            if (!alive->load()) return;
-            if (source_ == PsConsoleSource::Local) startLanDiscovery();
-        });
-    }
+    startInitialLanSearch();
+}
+
+void PsActivity::onContentAvailable() {
+    brls::Activity::onContentAvailable();
+    // Borealis calls onResume() only when returning to an existing activity,
+    // not when a page is first pushed. Start the initial LAN search here so
+    // opening the PlayStation page immediately refreshes console availability.
+    startInitialLanSearch();
+}
+
+void PsActivity::startInitialLanSearch() {
+    if (initial_lan_search_started_) return;
+    initial_lan_search_started_ = true;
+    auto alive = alive_;
+    brls::sync([this, alive]() {
+        if (!alive->load()) return;
+        if (source_ == PsConsoleSource::Local) startLanDiscovery();
+    });
 }
 
 void PsActivity::startLanDiscovery() {

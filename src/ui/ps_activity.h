@@ -24,6 +24,7 @@ public:
     ~PsActivity() override;
 
     brls::View* createContentView() override;
+    void onContentAvailable() override;
     void onPause() override;
     void onResume() override;
 
@@ -64,6 +65,7 @@ private:
     std::vector<ps::PsConsole> hosts_;
     std::string pending_wake_mac_;
 
+    void startInitialLanSearch();
     void startLanDiscovery();
     void fetchPsnConsoles();
     void stopDiscovery();

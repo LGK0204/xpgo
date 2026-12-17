@@ -7,6 +7,7 @@ xpgo 1.0.1 is a Switch OLED feedback release with reliability fixes, a configura
 * **stream:** configurable stream-exit shortcut (default Minus + Plus) and top-edge quality panel with Apply & Reconnect
 * **ui:** PlayStation connect loading screen and console glyph now match the Xbox style
 * **ps:** automatic LAN discovery when entering the PlayStation page
+* **ps:** start discovery on first page content so consoles refresh without tapping Search LAN
 
 ### Bug Fixes
 

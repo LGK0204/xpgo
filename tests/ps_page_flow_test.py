@@ -62,8 +62,13 @@ def main():
             "available PS hosts must expose focused action buttons without changing flow")
     require('initial_lan_search_started_' in ui and
             'void PsActivity::startLanDiscovery()' in ui and
-            'startLanDiscovery();' in ui.split('if (!initial_lan_search_started_)', 1)[1],
+            'void PsActivity::startInitialLanSearch()' in ui and
+            'startLanDiscovery();' in ui.split('void PsActivity::startInitialLanSearch()', 1)[1],
             "entering the PS page must start LAN discovery automatically")
+    require('void PsActivity::onContentAvailable()' in ui and
+            'brls::Activity::onContentAvailable();' in ui and
+            'startInitialLanSearch();' in ui.split('void PsActivity::onContentAvailable()', 1)[1],
+            "the initial PS LAN search must run when content becomes available, not only onResume")
     require('refreshConsoles();' not in ui,
             "PS filtering must not trigger an unrelated console fetch")
     require("chiaki_discovery_service_init" in discovery,
