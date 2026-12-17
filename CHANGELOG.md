@@ -1,3 +1,22 @@
+## 1.0.1 (2026-12-17)
+
+xpgo 1.0.1 is a Switch OLED feedback release with reliability fixes, a configurable exit shortcut, and in-stream quality controls.
+
+### Features
+
+* **stream:** configurable stream-exit shortcut (default Minus + Plus) and top-edge quality panel with Apply & Reconnect
+* **ui:** PlayStation connect loading screen and console glyph now match the Xbox style
+* **ps:** automatic LAN discovery when entering the PlayStation page
+
+### Bug Fixes
+
+* **ps:** fixed shader/CMemPool teardown order that crashed after a failed PS5 session
+* **ps:** show the real session failure reason and retry transient session refusals
+* **ui:** fixed white focus highlights and the login-page Back use-after-free
+* **ui:** removed duplicate PS pair-by-IP and bottom status rows
+* **stream:** show the exit shortcut at the bottom-right of the Xbox/PlayStation stream menu
+* **ui:** show the compiled version and revision on the home page, and add an exit action to the quality panel
+
 ## 1.0.0 (2026-12-16)
 
 xpgo 1.0.0 is the first xpgo-branded build and is based on LunarNX 0.3.3.

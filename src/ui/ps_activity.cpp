@@ -164,9 +164,7 @@ public:
         root->setWidth(brls::Application::ORIGINAL_WINDOW_WIDTH);
         root->setHeight(brls::Application::ORIGINAL_WINDOW_HEIGHT);
         root->setPadding(30, 48, 24, 48);
-        root->setBackgroundColor(p.background);
-        root->setAlignItems(brls::AlignItems::CENTER);
-        root->setJustifyContent(brls::JustifyContent::CENTER);
+        root->setBackgroundColor(nvgRGBA(0, 0, 0, 0));
         root->setFocusable(true);
         root->setHideHighlight(true);
         root->registerAction(brls::getStr("lunarnx/common/cancel"),
@@ -176,39 +174,116 @@ public:
                 return true;
             });
 
-        auto* card = makeUiCard(brls::Axis::COLUMN);
+        // Keep the PS connect screen visually aligned with StreamLoadingActivity
+        // (the Xbox loading screen): same header, card, status, detail and footer.
+        auto* header = new brls::Box(brls::Axis::ROW);
+        header->setHeight(58);
+        header->setAlignItems(brls::AlignItems::CENTER);
+        auto* brand = makeBrandWordmark(26);
+        header->addView(brand);
+        auto* product = new brls::Label();
+        product->setText(brls::getStr("lunarnx/ps/title"));
+        product->setFontSize(15);
+        product->setTextColor(p.text_muted);
+        product->setHorizontalAlign(brls::HorizontalAlign::RIGHT);
+        product->setVerticalAlign(brls::VerticalAlign::CENTER);
+        product->setGrow(1.0f);
+        header->addView(product);
+        root->addView(header);
+
+        auto* stage = new brls::Box(brls::Axis::COLUMN);
+        stage->setGrow(1.0f);
+        stage->setJustifyContent(brls::JustifyContent::CENTER);
+        stage->setAlignItems(brls::AlignItems::CENTER);
+
+        auto* card = new brls::Box(brls::Axis::COLUMN);
         card->setWidth(780);
-        card->setHeight(390);
+        card->setHeight(430);
+        card->setPadding(34, 46, 30, 46);
+        card->setBackgroundColor(p.card);
+        card->setBorderThickness(1);
+        card->setBorderColor(p.border);
+        card->setCornerRadius(22);
         card->setAlignItems(brls::AlignItems::CENTER);
+
         auto* eyebrow = new brls::Label();
-        eyebrow->setText(brls::getStr("lunarnx/ps/connect_eyebrow"));
+        eyebrow->setText(brls::getStr("lunarnx/loading/starting"));
         eyebrow->setFontSize(14);
         eyebrow->setTextColor(p.accent);
+        eyebrow->setHorizontalAlign(brls::HorizontalAlign::CENTER);
         card->addView(eyebrow);
+
         auto* title = new brls::Label();
+        title->setWidth(688);
+        title->setHeight(52);
         title->setText(brls::getStr("lunarnx/ps/connect_title", console_name_));
-        title->setFontSize(28);
+        title->setFontSize(30);
         title->setTextColor(p.text);
         title->setHorizontalAlign(brls::HorizontalAlign::CENTER);
-        title->setHeight(60);
+        title->setVerticalAlign(brls::VerticalAlign::CENTER);
         card->addView(title);
+
+        auto* target = new brls::Label();
+        target->setWidth(688);
+        target->setHeight(30);
+        target->setText(brls::getStr("lunarnx/ps/connect_target"));
+        target->setFontSize(16);
+        target->setTextColor(p.text_muted);
+        target->setHorizontalAlign(brls::HorizontalAlign::CENTER);
+        target->setVerticalAlign(brls::VerticalAlign::CENTER);
+        card->addView(target);
+
         auto* spinner = new brls::ProgressSpinner(brls::ProgressSpinnerSize::LARGE);
         spinner->setWidth(88);
         spinner->setHeight(88);
         card->addView(spinner);
+
         status_ = new brls::Label();
+        status_->setWidth(688);
+        status_->setHeight(60);
+        status_->setIsWrapping(true);
         status_->setText(brls::getStr("lunarnx/ps/connect_preparing"));
-        status_->setFontSize(18);
+        status_->setFontSize(19);
         status_->setTextColor(p.text);
-        status_->setWidth(680);
-        status_->setHeight(72);
         status_->setHorizontalAlign(brls::HorizontalAlign::CENTER);
         status_->setVerticalAlign(brls::VerticalAlign::CENTER);
         card->addView(status_);
-        card->addView(makeMutedLabel("B Cancel", 14));
-        root->addView(card);
+
+        auto* detail = new brls::Label();
+        detail->setWidth(688);
+        detail->setHeight(44);
+        detail->setText(brls::getStr("lunarnx/ps/connect_pipeline"));
+        detail->setFontSize(14);
+        detail->setTextColor(p.accent);
+        detail->setHorizontalAlign(brls::HorizontalAlign::CENTER);
+        detail->setVerticalAlign(brls::VerticalAlign::CENTER);
+        card->addView(detail);
+
+        auto* wait_hint = new brls::Label();
+        wait_hint->setWidth(688);
+        wait_hint->setText(brls::getStr("lunarnx/loading/first_connection"));
+        wait_hint->setFontSize(13);
+        wait_hint->setTextColor(p.text_muted);
+        wait_hint->setHorizontalAlign(brls::HorizontalAlign::CENTER);
+        card->addView(wait_hint);
+
+        stage->addView(card);
+        root->addView(stage);
+
+        auto* footer = new brls::Label();
+        footer->setHeight(34);
+        footer->setText(brls::getStr("lunarnx/loading/footer_cancel"));
+        footer->setFontSize(14);
+        footer->setTextColor(p.text_muted);
+        footer->setHorizontalAlign(brls::HorizontalAlign::RIGHT);
+        footer->setVerticalAlign(brls::VerticalAlign::CENTER);
+        root->addView(footer);
+
+        auto* frame = makeAppFrame("xpgo", root);
+        frame->setHeaderVisibility(brls::Visibility::GONE);
+        frame->setFooterVisibility(brls::Visibility::GONE);
         diagnosticLog("ui-ps-connect", "createContentView complete");
-        return root;
+        return frame;
     }
 
     void onContentAvailable() override {
@@ -217,7 +292,6 @@ public:
         auto controller = controller_;
         auto manager = manager_;
         const bool remote = remote_;
-        const bool after_wake = after_wake_;
         controller_->setLoginPinCallback([this, context](bool incorrect) {
             brls::sync([this, context, incorrect]() {
                 if (!context->alive.load()) return;
@@ -232,7 +306,7 @@ public:
                 if (state == app::StreamState::Streaming) openStream();
             });
         });
-        brls::sync([this, context, controller, manager, remote, after_wake]() {
+        brls::sync([this, context, controller, manager, remote]() {
             if (!context->alive.load() || started_.exchange(true)) return;
             if (context->cancel_requested.load()) {
                 context->connect_worker_done = true;
@@ -241,7 +315,7 @@ public:
             }
             auto* status = status_;
             bool worker = lunar::platform::startNetworkWorker("ps-connect",
-                [context, controller, manager, remote, after_wake, status]() {
+                [context, controller, manager, remote, status]() {
                     PsConnectWorkerFinalizer finalizer(context, controller);
                     bool ok = true;
                     std::string error;
@@ -333,14 +407,12 @@ public:
                                 }
                             }
 
-                            // A PS5 that was just woken often reports ready on
-                            // the network before Remote Play starts listening.
-                            // The first session request is then refused; retry
-                            // for a bounded time instead of treating it as a
-                            // fatal error. This is intentionally limited to the
-                            // wake-triggered connect path.
-                            if (after_wake &&
-                                (ok || isTransientPsSessionError(error))) {
+                            // A PS5 that was just woken (or whose cached local
+                            // entry is stale) can report ready before Remote
+                            // Play starts listening. Retry transient session
+                            // refusals for a bounded time instead of treating
+                            // the first attempt as fatal.
+                            if (ok || isTransientPsSessionError(error)) {
                                 static constexpr int kRetryDelaysMs[] = {
                                     3000, 5000, 8000, 13000};
                                 constexpr int kMaxRetries =
@@ -735,60 +807,12 @@ brls::View* PsActivity::createContentView() {
     lan_state_->setMarginBottom(12);
     local_actions_->addView(lan_state_);
 
-    auto* manual_card = makeUiCard(brls::Axis::ROW);
-    manual_card->setHeight(92);
-    manual_card->setMarginBottom(18);
-    manual_card->setAlignItems(brls::AlignItems::CENTER);
-    auto* manual_copy = new brls::Box(brls::Axis::COLUMN);
-    manual_copy->setGrow(1.0f);
-    auto* manual_title = new brls::Label();
-    manual_title->setText(brls::getStr("lunarnx/ps/pair_by_ip"));
-    manual_title->setFontSize(16);
-    manual_title->setTextColor(p.text);
-    manual_copy->addView(manual_title);
-    manual_copy->addView(makeMutedLabel(
-        brls::getStr("lunarnx/ps/pair_by_ip_desc"), 12));
-    manual_card->addView(manual_copy);
-    auto add_pair_button = [this, manual_card](const std::string& text, int target) {
-        auto* button = new brls::Button();
-        styleSecondaryButton(button);
-        button->setText(text);
-        button->setMarginLeft(8);
-        button->registerClickAction([this, target](brls::View*) -> bool {
-            ps::PsConsole console;
-            console.target = target;
-            console.nickname = target >= 1000000 ? "PS5" : "PS4";
-            pairConsole(console);
-            return true;
-        });
-        manual_card->addView(button);
-    };
-    add_pair_button(brls::getStr("lunarnx/ps/pair_ps4"), CHIAKI_TARGET_PS4_10);
-    add_pair_button(brls::getStr("lunarnx/ps/pair_ps5"), CHIAKI_TARGET_PS5_1);
-    local_actions_->addView(manual_card);
     root->addView(local_actions_);
 
     console_list_ = new brls::Box(brls::Axis::COLUMN);
     console_list_->setMarginBottom(18);
     root->addView(console_list_);
 
-    auto* status_card = makeUiCard(brls::Axis::ROW);
-    status_card->setHeight(58);
-    status_card->setPadding(12, 18, 12, 18);
-    auto* status_mark = new brls::Label();
-    status_mark->setText(brls::getStr("lunarnx/common/status"));
-    status_mark->setWidth(88);
-    status_mark->setFontSize(12);
-    status_mark->setTextColor(p.accent);
-    status_card->addView(status_mark);
-    action_status_ = new brls::Label();
-    action_status_->setText("");
-    action_status_->setFontSize(14);
-    action_status_->setTextColor(p.text_muted);
-    action_status_->setGrow(1.0f);
-    action_status_->setVerticalAlign(brls::VerticalAlign::CENTER);
-    status_card->addView(action_status_);
-    root->addView(status_card);
 
     scroll->setContentView(root);
     workspace->addView(scroll);
@@ -865,6 +889,15 @@ void PsActivity::onResume() {
     } else {
         if (has_session && !had_psn_session_) fetchPsnConsoles();
         had_psn_session_ = has_session;
+    }
+
+    if (!initial_lan_search_started_) {
+        initial_lan_search_started_ = true;
+        auto alive = alive_;
+        brls::sync([this, alive]() {
+            if (!alive->load()) return;
+            if (source_ == PsConsoleSource::Local) startLanDiscovery();
+        });
     }
 }
 
@@ -1182,9 +1215,7 @@ bool PsActivity::completePendingWake(const std::vector<ps::PsConsole>& hosts) {
         host.target >= 1000000 ? "ps5" : "ps4");
     diagnosticLog("ui-ps", "wake target ready mac=%s ip=%s",
                   host.server_mac.c_str(), host.local->ip.c_str());
-    if (action_status_) {
-        action_status_->setText(brls::getStr("lunarnx/ps/wake_ready"));
-    }
+    brls::Application::notify(brls::getStr("lunarnx/ps/wake_ready"));
     rebuildConsoleList(hosts);
     connectToConsole(host, true);
     return true;
@@ -1227,7 +1258,8 @@ void PsActivity::wakeupConsole(const ps::PsConsole& host) {
     const uint64_t generation = wake_generation_->fetch_add(1) + 1;
     wake_wait_cv_->notify_all();
     pending_wake_mac_ = *normalized_mac;
-    if (action_status_) action_status_->setText(brls::getStr("lunarnx/ps/waking", host.nickname));
+    brls::Application::notify(
+        brls::getStr("lunarnx/ps/waking", host.nickname));
     auto alive = alive_;
     auto manager = ps_manager_;
     auto wake_generation = wake_generation_;
@@ -1247,10 +1279,11 @@ void PsActivity::wakeupConsole(const ps::PsConsole& host) {
                             pending_wake_mac_.clear();
                             wake_generation->fetch_add(1);
                             wake_wait_cv->notify_all();
-                            if (action_status_) action_status_->setText(brls::getStr("lunarnx/ps/wake_failed", error));
+                            brls::Application::notify(
+                                brls::getStr("lunarnx/ps/wake_failed", error));
                             return;
                         }
-                        if (action_status_) action_status_->setText(
+                        brls::Application::notify(
                             brls::getStr("lunarnx/ps/wake_waiting"));
                     });
                 });
@@ -1272,7 +1305,7 @@ void PsActivity::wakeupConsole(const ps::PsConsole& host) {
                 diagnosticLog("ui-ps", "wake target timed out");
                 lunar::persistentEventLog("ps-wakeup",
                     "stage=ready-wait outcome=timeout timeout_ms=25000");
-                if (action_status_) action_status_->setText(
+                brls::Application::notify(
                     brls::getStr("lunarnx/ps/wake_timeout"));
             });
         });
@@ -1281,8 +1314,8 @@ void PsActivity::wakeupConsole(const ps::PsConsole& host) {
         wake_generation_->fetch_add(1);
         lunar::persistentEventLog("ps-wakeup",
             "stage=worker-start outcome=failed");
-        if (action_status_) action_status_->setText(
-            brls::getStr("lunarnx/ps/wake_failed", "Could not start wake worker"));
+        brls::Application::notify(brls::getStr(
+            "lunarnx/ps/wake_failed", "Could not start wake worker"));
     }
 }
 
@@ -1306,15 +1339,12 @@ void PsActivity::connectToConsole(const ps::PsConsole& host, bool after_wake) {
             plan.error.empty() ? "unspecified" : plan.error.c_str());
         diagnosticLog("ui-ps", "connect blocked by planner error=%s",
                       plan.error.c_str());
-        if (action_status_) action_status_->setText(plan.error);
+        brls::Application::notify(plan.error);
         return;
     }
     diagnosticLog("ui-ps", "connection plan resolved type=%d",
                   static_cast<int>(plan.type));
     const bool requested_remote = plan.isRemote();
-    if (action_status_) {
-        action_status_->setText(ps::PsConnectionPlanner::describe(plan));
-    }
 
     // Discovery owns a UDP socket and worker thread. Streaming no longer
     // needs it, and leaving it alive competes with Chiaki session sockets in
@@ -1341,9 +1371,10 @@ void PsActivity::connectToConsole(const ps::PsConsole& host, bool after_wake) {
 }
 
 void PsActivity::showRemotePlayHelp() {
-    if (action_status_) {
-        action_status_->setText(brls::getStr("lunarnx/ps/help_remote_play"));
-    }
+    auto* dialog = new brls::Dialog(
+        brls::getStr("lunarnx/ps/help_remote_play"));
+    dialog->addButton(brls::getStr("lunarnx/common/cancel"), []() {});
+    dialog->open();
 }
 
 void PsActivity::updateAccountUi() {

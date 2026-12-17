@@ -255,7 +255,7 @@
  "button_mapping": {
   "xbox_title": "Xbox button mapping",
   "ps_title": "PlayStation button mapping",
-  "detail": "Choose a remote function, then press one Switch button or a button combination. This mapping only affects streams for the selected platform. Minus + Plus remains reserved for xpgo's safe disconnect shortcut.",
+  "detail": "Pick a remote function, then press a Switch button or combination. Mapping only affects the selected platform; {} is the current stream-exit shortcut.",
   "capture_title": "Press a Switch button or combination",
   "capture_hint": "Release the buttons to save",
   "wait_release": "Release all buttons...",
@@ -357,15 +357,17 @@
   "stop_action_cancel": "Cancel Stop Stream",
   "quality_title": "Stream quality",
   "quality_hint": "Changing resolution or bitrate reconnects the current stream",
-  "quality_resolution": "Resolution: {}",
-  "quality_bitrate": "Bitrate: {} Mbps",
+  "quality_resolution": "Resolution  ·  {}",
+  "quality_bitrate": "Bitrate  ·  {} Mbps",
   "quality_apply": "Apply & Reconnect",
   "quality_cancel": "Don't apply",
   "quality_close": "Close quality panel",
   "quality_close_hint": "B to close",
   "quality_reconnecting": "Reconnecting stream…",
   "quality_save_failed": "Failed to save stream quality",
-  "quality_reconnect_failed": "Reconnect failed; ending stream"
+  "quality_reconnect_failed": "Reconnect failed; ending stream",
+  "menu_exit_hint": "Press {} to exit streaming",
+  "quality_exit": "Exit streaming"
  },
  "perf": {
   "title": "STREAM PERFORMANCE",
@@ -508,7 +510,9 @@
   "reg_success": "Pairing successful!",
   "reg_failed": "Pairing failed: {0}. Please try again.",
   "signed_in_as": "Signed in: {0}",
-  "connect_retrying": "PS5 is still preparing Remote Play; retrying ({0}/{1})…"
+  "connect_retrying": "PS5 is still preparing Remote Play; retrying ({0}/{1})…",
+  "connect_target": "Preparing PlayStation Remote Play connection",
+  "connect_pipeline": "PlayStation session  >  LAN / PSN  >  Media"
  },
  "about": {
   "subtitle": "Xbox & PlayStation streaming · based on LunarNX",
@@ -574,7 +578,9 @@
   "build_label": "BUILD",
   "footer": "B  Back",
   "release_100_title": "v1.0.0 · first xpgo release",
-  "release_100_notes": "• New iOS 27 Liquid Glass interface and xpgo icon\n• Host-only Xbox and PlayStation remote play; cloud entry removed\n• In-app network diagnostics for internet reachability and UDP mapping\n• Simplified Chinese is now the default, with English and Traditional Chinese available\n• Refined startup and UI drawing while keeping hardware decode and low-latency streaming"
+  "release_100_notes": "• New iOS 27 Liquid Glass interface and xpgo icon\n• Host-only Xbox and PlayStation remote play; cloud entry removed\n• In-app network diagnostics for internet reachability and UDP mapping\n• Simplified Chinese is now the default, with English and Traditional Chinese available\n• Refined startup and UI drawing while keeping hardware decode and low-latency streaming",
+  "release_101_title": "v1.0.1 · Switch hardware feedback fixes",
+  "release_101_notes": "• Fixed white focus highlights, the login-page Back crash, and the PS5 cleanup crash\n• Added a configurable exit shortcut, top-edge quality panel, and PS5 wake retry\n• PlayStation now searches LAN automatically and removes duplicate pairing/status rows\n• Unified the PS connect screen and console glyph style with Xbox"
  },
  "platform": {
   "subtitle": "Xbox & PlayStation streaming",

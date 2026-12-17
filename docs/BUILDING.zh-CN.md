@@ -3,7 +3,7 @@
 ## 交付物
 
 本次交付的 NRO 是在 macOS arm64 上使用本地 devkitPro / devkitA64 交叉编译的
-`build/switch/xpgo.nro`，构建时的 `version.txt` 为 `1.0.0`。这是一个基于
+`build/switch/xpgo.nro`，构建时的 `version.txt` 为 `1.0.1`。这是一个基于
 LunarNX 0.3.3 的修改版本。
 
 > 说明：本次环境没有 Docker / sudo，因此没有走仓库原本的 Docker 容器构建；使用的是
@@ -82,14 +82,16 @@ make -f Makefile.switch -j"$BUILD_JOBS" \
   `stream_quick_menu_test.py`、`stream_overlay_layout_test.py`、
   `stream_presentation_lock_test.py`、`ui_lifecycle_shutdown_test.py`、
   `auth_startup_laziness_test.py`、`i18n_structure_test.py`、
-  `stream_controls_quality_test.py`。
-- 版本与更新资源：`version.txt` 为 `1.0.0`，`CHANGELOG.md` 与生成的
-  `changelog.json` 中最新版本均为 `1.0.0`。
+  `stream_controls_quality_test.py`、`ps_page_flow_test.py`、
+  `ps_launch_flow_test.py`、`stream_exit_navigation_test.py`。
+- 版本与更新资源：`version.txt` 为 `1.0.1`，`CHANGELOG.md` 与生成的
+  `changelog.json` 中最新版本均为 `1.0.1`。
 
 **实机验证结果**：用户已在一台 **Nintendo Switch OLED**（Atmosphère 1.11.2 /
-固件 22.5.0）上验证主要功能可用。随后收集到的界面高亮、串流退出、登录页返回
-崩溃、PS5 唤醒连接失败后的清理崩溃，以及退出快捷键设置、顶部下滑画质面板等
-问题已在本轮代码中修复/加入；修复后的 NRO 仍需要再跑一轮实机回归。
+固件 22.5.0）上验证主要功能可用。v1.0.1 集中修复了焦点高亮、串流退出、登录页
+返回崩溃、PS5 清理崩溃与唤醒重试，并加入退出快捷键设置、顶部下滑画质面板、
+PS 自动局域网搜索、PS 页面精简和统一的加载/图标风格；这一版仍需要再跑一轮
+实机回归，特别是 PS5 首次连接和画质切换重连路径。
 
 仓库中另有部分上游 host 测试依赖 Docker、可选仓库或旧的补丁脚本布局；它们没有
 作为本次 NRO 的验证结论。NRO 本身已完成编译、BSS 检查和上述界面/打包相关回归。

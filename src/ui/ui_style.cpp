@@ -478,41 +478,52 @@ void ConsoleGlyphView::draw(NVGcontext* vg, float x, float y,
         nvgFillColor(vg, p.xbox);
         nvgFill(vg);
     } else if (is_ps) {
-        // PlayStation glyph
+        // PlayStation hardware silhouettes, matching the console-tower
+        // treatment used by the Xbox glyphs instead of a flat PS logo tile.
         const float cx = x + width * 0.5f;
         const float cy = y + height * 0.5f;
-        const float ps_w = 52;
-        const float ps_h = 52;
-        const float ps_x = cx - ps_w * 0.5f;
-        const float ps_y = cy - ps_h * 0.5f;
-
-        nvgBeginPath(vg);
-        nvgRoundedRect(vg, ps_x, ps_y, ps_w, ps_h, 8);
-        nvgFillColor(vg, p.playstation);
-        nvgFill(vg);
-
-        nvgFontSize(vg, 22);
-        nvgFontFace(vg, "sans-bold");
-        nvgTextAlign(vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-        nvgFillColor(vg, nvgRGB(255, 255, 255));
-        nvgText(vg, cx, cy, "PS", nullptr);
-
         if (is_ps5) {
+            const float body_w = 38;
+            const float body_h = 64;
+            const float bx = cx - body_w * 0.5f;
+            const float by = cy - body_h * 0.5f;
+
             nvgBeginPath(vg);
-            nvgCircle(vg, ps_x + ps_w - 10, ps_y + 10, 10);
-            nvgFillColor(vg, nvgRGB(255, 255, 255));
+            nvgRoundedRect(vg, bx - 8, by + 4, 13, body_h - 8, 6);
+            nvgFillColor(vg, nvgRGB(234, 237, 242));
             nvgFill(vg);
-            nvgFontSize(vg, 12);
+            nvgBeginPath(vg);
+            nvgRoundedRect(vg, bx + body_w - 5, by + 4, 13, body_h - 8, 6);
+            nvgFillColor(vg, nvgRGB(234, 237, 242));
+            nvgFill(vg);
+
+            nvgBeginPath(vg);
+            nvgRoundedRect(vg, bx + 4, by + 6, body_w - 8, body_h - 12, 5);
+            nvgFillColor(vg, nvgRGB(24, 26, 31));
+            nvgFill(vg);
+
+            nvgBeginPath(vg);
+            nvgRoundedRect(vg, bx + 11, by + 14, body_w - 22, 5, 2.5f);
             nvgFillColor(vg, p.playstation);
-            nvgText(vg, ps_x + ps_w - 10, ps_y + 11, "5", nullptr);
+            nvgFill(vg);
         } else {
+            const float body_w = 58;
+            const float body_h = 42;
+            const float bx = cx - body_w * 0.5f;
+            const float by = cy - body_h * 0.5f + 3;
+
             nvgBeginPath(vg);
-            nvgCircle(vg, ps_x + ps_w - 10, ps_y + 10, 10);
-            nvgFillColor(vg, nvgRGB(255, 255, 255));
+            nvgRoundedRect(vg, bx, by + 10, body_w, body_h - 10, 4);
+            nvgFillColor(vg, nvgRGB(24, 26, 31));
             nvgFill(vg);
-            nvgFontSize(vg, 12);
+            nvgBeginPath(vg);
+            nvgRoundedRect(vg, bx + 4, by + 5, body_w - 8, 13, 3);
+            nvgFillColor(vg, nvgRGB(42, 45, 52));
+            nvgFill(vg);
+            nvgBeginPath(vg);
+            nvgRoundedRect(vg, bx + 11, by + 23, body_w - 22, 4, 2);
             nvgFillColor(vg, p.playstation);
-            nvgText(vg, ps_x + ps_w - 10, ps_y + 11, "4", nullptr);
+            nvgFill(vg);
         }
     } else {
         nvgBeginPath(vg);

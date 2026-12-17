@@ -59,7 +59,7 @@ require("waiting_for_release_ = true" in activity and
 require("hasConflict" in activity and '"lunarnx/button_mapping/conflict"' in activity,
         "duplicate mappings must be visibly marked")
 require("currentExitChord()" in activity and
-        "formatHidButtonMask(exit_chord)" in activity and
+        "formatExitChord(exit_chord)" in activity and
         '"lunarnx/button_mapping/reserved_chord"' in activity,
         "the configured stream-exit chord must not be saved as a mapping")
 mapping_source = Path("src/input/button_mapping.cpp").read_text()

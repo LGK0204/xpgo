@@ -17,7 +17,7 @@ inline brls::SelectorCell* makeExitShortcutSelector() {
     for (size_t i = 0; i < input::exitChordPresetCount(); ++i) {
         const uint64_t mask = input::exitChordPresetMask(i);
         masks.push_back(mask);
-        labels.push_back(input::formatHidButtonMask(mask));
+        labels.push_back(input::formatExitChord(mask));
     }
     const uint64_t current = input::currentExitChord();
     auto found = std::find(masks.begin(), masks.end(), current);
@@ -42,7 +42,7 @@ inline brls::SelectorCell* makeExitShortcutSelector() {
             }
             brls::Application::notify(brls::getStr(
                 "lunarnx/settings/exit_shortcut_saved",
-                input::formatHidButtonMask(mask)));
+                input::formatExitChord(mask)));
         });
     return cell;
 }

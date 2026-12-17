@@ -15,6 +15,10 @@
 #include <functional>
 #include <string>
 
+#ifndef LUNARNX_GIT_COMMIT
+#define LUNARNX_GIT_COMMIT "unknown"
+#endif
+
 namespace lunar::ui {
 namespace {
 
@@ -190,7 +194,7 @@ brls::View* PlatformActivity::createContentView() {
     version_pill->setBackgroundColor(p.card);
     version_pill->setCornerRadius(15);
     auto* version_label = new brls::Label();
-    version_label->setText(std::string("v") + LUNARNX_VERSION);
+    version_label->setText(std::string("v") + LUNARNX_VERSION + " · " + LUNARNX_GIT_COMMIT);
     version_label->setFontSize(12);
     version_label->setTextColor(p.text_muted);
     version_pill->addView(version_label);

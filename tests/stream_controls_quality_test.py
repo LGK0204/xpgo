@@ -29,6 +29,11 @@ def main() -> None:
     xbox_settings = read("src/ui/stream_settings_activity.cpp")
     ps_settings = read("src/ui/ps_settings_activity.cpp")
     exit_ui = read("src/ui/exit_shortcut_ui.h")
+    platform = read("src/ui/platform_activity.cpp")
+    ps_page = read("src/ui/ps_activity.cpp")
+    ps_style = read("src/ui/ui_style.cpp")
+    version = read("version.txt").strip()
+    changelog = read("CHANGELOG.md")
 
     require("currentExitChord()" in stream and
             "currentExitChord()" in reader and
@@ -78,10 +83,43 @@ def main() -> None:
             "stream_bitrate_kbps_" in main_activity,
             "Xbox launch settings must refresh after an in-stream quality change")
 
+    require("menu_exit_hint" in stream and
+            "formatExitChord(input::currentExitChord())" in stream and
+            "menu_footer" in stream and
+            "exit_hint" in stream,
+            "the stream menu must show the configured exit shortcut at bottom-right")
+    require("quality_accent" in stream and
+            "action_row" in stream and
+            "quality_exit" in stream and
+            "handleExitShortcut();" in stream,
+            "the quality panel must be redesigned and expose an exit action")
+    require(version == "1.0.1" and "## 1.0.1 (2026-12-17)" in changelog,
+            "the application version and changelog must agree")
+    require("LUNARNX_GIT_COMMIT" in platform and
+            "LUNARNX_VERSION" in platform,
+            "the home screen version must include the compiled code revision")
+    require("makeAppFrame(\"xpgo\", root)" in ps_page and
+            "card->setHeight(430)" in ps_page and
+            "lunarnx/loading/starting" in ps_page and
+            "lunarnx/loading/footer_cancel" in ps_page and
+            "lunarnx/ps/connect_target" in ps_page and
+            "lunarnx/ps/connect_pipeline" in ps_page,
+            "the PS connect loading window must share the Xbox loading layout")
+    require("PlayStation hardware silhouettes" in ps_style and
+            "is_ps5" in ps_style,
+            "PS console cards must use the Xbox-style hardware glyph")
+    require("initial_lan_search_started_" in ps_page and
+            "startLanDiscovery();" in ps_page and
+            "manual_card" not in ps_page and
+            "status_card" not in ps_page,
+            "the PS page must auto-search LAN and omit duplicate pair/status cards")
+
     for locale in ("zh-Hans", "en-US", "zh-Hant"):
         text = read(f"romfs/i18n/{locale}/lunarnx.json")
-        for key in ("quality_title", "quality_apply", "quality_reconnecting",
-                    "stop_action_confirm", "stop_action_cancel"):
+        for key in ("quality_title", "quality_apply", "quality_exit",
+                    "quality_reconnecting", "stop_action_confirm",
+                    "stop_action_cancel", "menu_exit_hint", "connect_target",
+                    "connect_pipeline"):
             require(f'"{key}"' in text,
                     f"missing stream quality/exit key {key} in {locale}")
         require('"exit_shortcut"' in text and

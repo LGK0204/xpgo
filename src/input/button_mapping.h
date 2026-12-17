@@ -46,6 +46,7 @@ ButtonMapping loadButtonMapping(ButtonMappingProfile profile);
 bool saveButtonMapping(ButtonMappingProfile profile, const ButtonMapping& mapping);
 const char* remoteButtonConfigKey(RemoteButton button);
 std::string formatHidButtonMask(uint64_t mask);
+std::string formatExitChord(uint64_t mask);
 uint64_t defaultExitChord();
 uint64_t currentExitChord();
 bool saveExitChord(uint64_t chord);

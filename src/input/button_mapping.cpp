@@ -246,6 +246,20 @@ std::string formatHidButtonMask(uint64_t mask) {
     return result.empty() ? "?" : result;
 }
 
+std::string formatExitChord(uint64_t mask) {
+    if (mask == 0) return "-";
+    std::string result;
+    for (const auto& button : kButtons) {
+        if ((mask & button.mask) == 0) continue;
+        const char* label = button.name;
+        if (button.mask == HidNpadButton_Minus) label = "-";
+        else if (button.mask == HidNpadButton_Plus) label = "+";
+        if (!result.empty()) result += " + ";
+        result += label;
+    }
+    return result.empty() ? "?" : result;
+}
+
 bool mappingUsesCaptureButton(const ButtonMapping& mapping) {
     return std::any_of(mapping.begin(), mapping.end(), [](uint64_t mask) {
         return (mask & kButtonMappingCapture) != 0;

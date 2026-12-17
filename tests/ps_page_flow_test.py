@@ -47,14 +47,25 @@ def main():
             "dynamic PS console rows must use the compact two-line card hierarchy")
     require('detail_remote_disabled' in ui and 'btn_how_enable' in ui,
             "remote-disabled devices must remain visible with guidance")
-    require('lunarnx/ps/pair_ps4' in ui and 'lunarnx/ps/pair_ps5' in ui,
-            "manual local pairing must remain available")
+    require('lunarnx/ps/pair_by_ip' in ui and
+            'lunarnx/ps/pair_ps5' in ui and
+            'lunarnx/ps/ps4_version_9' in ui and
+            'lunarnx/ps/ps4_version_10' in ui,
+            "sidebar pair-by-IP must remain available for PS4 and PS5")
+    require('manual_card' not in ui and
+            'lunarnx/common/status' not in ui and
+            'action_status_' not in ui,
+            "PS page must remove the duplicate pair-by-IP card and status row")
     require('card->addView(action)' in ui and
             'action->registerClickAction' in ui and
             'stylePrimaryButton(action)' in ui,
             "available PS hosts must expose focused action buttons without changing flow")
-    require('refreshConsoles();' not in ui.split('if (!resumed_once_)', 1)[1].split('} else {', 1)[0],
-            "opening the page must not auto-trigger network discovery")
+    require('initial_lan_search_started_' in ui and
+            'void PsActivity::startLanDiscovery()' in ui and
+            'startLanDiscovery();' in ui.split('if (!initial_lan_search_started_)', 1)[1],
+            "entering the PS page must start LAN discovery automatically")
+    require('refreshConsoles();' not in ui,
+            "PS filtering must not trigger an unrelated console fetch")
     require("chiaki_discovery_service_init" in discovery,
             "LAN search must actively send discovery packets")
     wakeup = manager.split("void PsManager::wakeupHost", 1)[1].split(

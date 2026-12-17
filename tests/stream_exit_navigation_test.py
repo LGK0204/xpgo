@@ -14,7 +14,7 @@ def require(condition: bool, message: str) -> None:
 
 
 start = SOURCE.index("void StreamView::stopAndReturn()")
-end = SOURCE.index("void StreamView::setQuickMenuVisible", start)
+end = SOURCE.index("void StreamView::setQualityMenuVisible", start)
 body = SOURCE[start:end]
 show_overlay = body.find("showStoppingOverlay()")
 block = body.find("brls::Application::blockInputs")

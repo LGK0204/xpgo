@@ -255,7 +255,7 @@
  "button_mapping": {
   "xbox_title": "Xbox 按鍵映射",
   "ps_title": "PlayStation 按鍵映射",
-  "detail": "選擇一個遠端功能，再按下一個 Switch 按鍵或按鍵組合。映射只影響所選平台的串流；Minus + Plus 始終用於 xpgo 安全中斷串流。",
+  "detail": "選擇一個遠端功能，再按下一個 Switch 按鍵或按鍵組合。映射只影響所選平台的串流；{} 是目前結束串流快捷鍵。",
   "capture_title": "按下 Switch 按鍵或組合鍵",
   "capture_hint": "放開按鍵後自動儲存",
   "wait_release": "請先放開所有按鍵...",
@@ -357,15 +357,17 @@
   "stop_action_cancel": "取消結束串流",
   "quality_title": "畫面品質",
   "quality_hint": "變更解析度或碼率後將重新連線目前串流",
-  "quality_resolution": "解析度：{}",
-  "quality_bitrate": "碼率：{} Mbps",
+  "quality_resolution": "解析度  ·  {}",
+  "quality_bitrate": "碼率  ·  {} Mbps",
   "quality_apply": "套用並重新連線",
   "quality_cancel": "不套用",
   "quality_close": "關閉畫質面板",
   "quality_close_hint": "按 B 關閉",
   "quality_reconnecting": "正在重新連線串流…",
   "quality_save_failed": "畫質設定儲存失敗",
-  "quality_reconnect_failed": "重新連線失敗，正在結束串流"
+  "quality_reconnect_failed": "重新連線失敗，正在結束串流",
+  "menu_exit_hint": "按 {} 結束串流",
+  "quality_exit": "結束串流"
  },
  "perf": {
   "title": "串流效能",
@@ -508,7 +510,9 @@
   "reg_success": "配對成功!",
   "reg_failed": "配對失敗:{0}。請重試。",
   "signed_in_as": "已登入:{0}",
-  "connect_retrying": "PS5 正在準備 Remote Play，正在重試（{0}/{1}）…"
+  "connect_retrying": "PS5 正在準備 Remote Play，正在重試（{0}/{1}）…",
+  "connect_target": "正在建立 PlayStation Remote Play 連線",
+  "connect_pipeline": "PlayStation 工作階段  >  區域網路 / PSN  >  媒體"
  },
  "about": {
   "subtitle": "Xbox & PlayStation 串流 · 基於 LunarNX",
@@ -574,7 +578,9 @@
   "build_label": "建置資訊",
   "footer": "B  返回",
   "release_100_title": "v1.0.0 · xpgo 首個版本",
-  "release_100_notes": "• 全新的 iOS 27 Liquid Glass 介面與 xpgo 品牌圖示\n• 只保留 Xbox 與 PlayStation 主機遠端串流，移除雲端遊戲入口\n• 新增應用內網路診斷：外網連線與 UDP 映射檢測\n• 改為中文預設語言，保留英文與繁體中文切換\n• 最佳化啟動與介面繪製，繼續使用硬體解碼與低延遲串流"
+  "release_100_notes": "• 全新的 iOS 27 Liquid Glass 介面與 xpgo 品牌圖示\n• 只保留 Xbox 與 PlayStation 主機遠端串流，移除雲端遊戲入口\n• 新增應用內網路診斷：外網連線與 UDP 映射檢測\n• 改為中文預設語言，保留英文與繁體中文切換\n• 最佳化啟動與介面繪製，繼續使用硬體解碼與低延遲串流",
+  "release_101_title": "v1.0.1 · 實機回饋修復",
+  "release_101_notes": "• 修復選取項目白底、登入頁返回崩潰與 PS5 連線失敗後的清理崩潰\n• 新增可設定退出快捷鍵、頂部下滑畫質面板與 PS5 喚醒連線重試\n• PS 頁面自動搜尋區域網路，精簡重複的 IP 配對與狀態列\n• 統一 PS 與 Xbox 的連線載入畫面和主機圖示風格"
  },
  "platform": {
   "subtitle": "Xbox 與 PlayStation 串流",

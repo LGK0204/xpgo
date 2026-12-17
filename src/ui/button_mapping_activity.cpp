@@ -101,12 +101,14 @@ brls::View* ButtonMappingActivity::createContentView() {
     content->setPadding(28, 64, 40, 64);
     scroll->setContentView(content);
 
-    content->addView(makeMutedLabel(
-        brls::getStr("lunarnx/button_mapping/detail"), 14));
+    content->addView(makeMutedLabel(brls::getStr(
+        "lunarnx/button_mapping/detail",
+        input::formatExitChord(input::currentExitChord())), 14));
 
     auto* mapping_section = makeFlatSection(
         brls::getStr("lunarnx/settings/button_mapping"),
-        brls::getStr("lunarnx/button_mapping/detail"));
+        brls::getStr("lunarnx/button_mapping/detail",
+            input::formatExitChord(input::currentExitChord())));
     const size_t row_count = profile_ == input::ButtonMappingProfile::PlayStation
         ? input::kRemoteButtonCount
         : static_cast<size_t>(input::RemoteButton::Touchpad);
@@ -227,7 +229,7 @@ void ButtonMappingActivity::finishCapture() {
         release_frames_ = 0;
         capture_status_->setText(brls::getStr(
             "lunarnx/button_mapping/reserved_chord",
-            input::formatHidButtonMask(exit_chord)));
+            input::formatExitChord(exit_chord)));
         return;
     }
     mapping_[capture_index_] = peak_buttons_;

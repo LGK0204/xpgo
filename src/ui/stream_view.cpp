@@ -554,29 +554,40 @@ brls::View* StreamView::createContentView() {
     disconnect_button_->setMarginBottom(6);
     quick_menu_->addView(disconnect_button_);
 
+    auto* menu_footer = new brls::Box(brls::Axis::ROW);
+    menu_footer->setHeight(36);
+    menu_footer->setAlignItems(brls::AlignItems::CENTER);
     auto* close_hint = new brls::Label();
     close_hint->setText(brls::getStr("lunarnx/stream/menu_close_hint"));
     close_hint->setFontSize(12);
     close_hint->setTextColor(p.text_muted);
-    close_hint->setHeight(36);
-    close_hint->setHorizontalAlign(brls::HorizontalAlign::CENTER);
-    quick_menu_->addView(close_hint);
+    close_hint->setGrow(1.0f);
+    close_hint->setHorizontalAlign(brls::HorizontalAlign::LEFT);
+    menu_footer->addView(close_hint);
+    auto* exit_hint = new brls::Label();
+    exit_hint->setText(brls::getStr("lunarnx/stream/menu_exit_hint",
+        input::formatExitChord(input::currentExitChord())));
+    exit_hint->setFontSize(12);
+    exit_hint->setTextColor(p.text_muted);
+    exit_hint->setHorizontalAlign(brls::HorizontalAlign::RIGHT);
+    menu_footer->addView(exit_hint);
+    quick_menu_->addView(menu_footer);
     root->addView(quick_menu_);
     updatePerformanceVisibility();
 
     quality_menu_ = new brls::Box(brls::Axis::COLUMN);
-    quality_menu_->setWidth(520);
-    quality_menu_->setHeight(500);
-    quality_menu_->setPadding(28, 32, 24, 32);
-    quality_menu_->setBackgroundColor(nvgRGBA(14, 16, 24, 235));
+    quality_menu_->setWidth(560);
+    quality_menu_->setHeight(400);
+    quality_menu_->setPadding(24, 32, 20, 32);
+    quality_menu_->setBackgroundColor(nvgRGBA(14, 16, 24, 240));
     quality_menu_->setBorderThickness(1);
     quality_menu_->setBorderColor(p.border);
-    quality_menu_->setCornerRadius(28);
+    quality_menu_->setCornerRadius(30);
     quality_menu_->setVisibility(brls::Visibility::GONE);
     quality_menu_->detach();
     quality_menu_->setDetachedPosition(
-        (brls::Application::ORIGINAL_WINDOW_WIDTH - 520) / 2,
-        (brls::Application::ORIGINAL_WINDOW_HEIGHT - 500) / 2);
+        (brls::Application::ORIGINAL_WINDOW_WIDTH - 560) / 2,
+        (brls::Application::ORIGINAL_WINDOW_HEIGHT - 400) / 2);
     quality_menu_->registerAction(brls::getStr("lunarnx/stream/quality_close"),
         brls::ControllerButton::BUTTON_B,
         [this](brls::View*) -> bool {
@@ -584,11 +595,19 @@ brls::View* StreamView::createContentView() {
             return true;
         });
 
+    auto* quality_accent = new brls::Box();
+    quality_accent->setWidth(64);
+    quality_accent->setHeight(4);
+    quality_accent->setCornerRadius(2);
+    quality_accent->setBackgroundColor(p.accent);
+    quality_accent->setMarginBottom(12);
+    quality_menu_->addView(quality_accent);
+
     auto* quality_title = new brls::Label();
     quality_title->setText(brls::getStr("lunarnx/stream/quality_title"));
     quality_title->setFontSize(25);
     quality_title->setTextColor(p.accent);
-    quality_title->setHeight(48);
+    quality_title->setHeight(40);
     quality_menu_->addView(quality_title);
 
     auto* quality_hint = new brls::Label();
@@ -599,10 +618,11 @@ brls::View* StreamView::createContentView() {
     quality_menu_->addView(quality_hint);
 
     quality_resolution_button_ = new brls::Button();
-    quality_resolution_button_->setHeight(60);
+    quality_resolution_button_->setHeight(58);
     quality_resolution_button_->setStyle(&brls::BUTTONSTYLE_DEFAULT);
     quality_resolution_button_->setCornerRadius(18);
     quality_resolution_button_->setHighlightCornerRadius(20);
+    quality_resolution_button_->setTextColor(p.text);
     quality_resolution_button_->registerClickAction([this](brls::View*) -> bool {
         quality_height_ = quality_height_ >= 1080 ? 720 : 1080;
         quality_width_ = quality_height_ >= 1080 ? 1920 : 1280;
@@ -612,10 +632,12 @@ brls::View* StreamView::createContentView() {
     quality_menu_->addView(quality_resolution_button_);
 
     quality_bitrate_button_ = new brls::Button();
-    quality_bitrate_button_->setHeight(60);
+    quality_bitrate_button_->setHeight(58);
     quality_bitrate_button_->setStyle(&brls::BUTTONSTYLE_DEFAULT);
     quality_bitrate_button_->setCornerRadius(18);
     quality_bitrate_button_->setHighlightCornerRadius(20);
+    quality_bitrate_button_->setTextColor(p.text);
+    quality_bitrate_button_->setMarginTop(8);
     quality_bitrate_button_->registerClickAction([this](brls::View*) -> bool {
         static constexpr int kBitrates[] = {10000, 20000, 30000};
         int nearest = 0;
@@ -630,39 +652,56 @@ brls::View* StreamView::createContentView() {
     });
     quality_menu_->addView(quality_bitrate_button_);
 
+    auto* quality_divider = new brls::Box();
+    quality_divider->setHeight(1);
+    quality_divider->setBackgroundColor(p.border);
+    quality_divider->setMarginTop(14);
+    quality_divider->setMarginBottom(12);
+    quality_menu_->addView(quality_divider);
+
+    auto* action_row = new brls::Box(brls::Axis::ROW);
+    action_row->setHeight(54);
+    action_row->setAlignItems(brls::AlignItems::CENTER);
+
     auto* apply_button = new brls::Button();
-    apply_button->setHeight(58);
-    apply_button->setStyle(&brls::BUTTONSTYLE_DEFAULT);
-    apply_button->setCornerRadius(18);
-    apply_button->setHighlightCornerRadius(20);
+    stylePrimaryButton(apply_button);
+    apply_button->setHeight(54);
+    apply_button->setCornerRadius(20);
+    apply_button->setHighlightCornerRadius(22);
     apply_button->setText(brls::getStr("lunarnx/stream/quality_apply"));
-    apply_button->setTextColor(p.accent);
+    apply_button->setGrow(1.0f);
     apply_button->registerClickAction([this](brls::View*) -> bool {
         applyQualitySettings();
         return true;
     });
-    apply_button->setMarginTop(14);
-    quality_menu_->addView(apply_button);
+    action_row->addView(apply_button);
 
-    auto* cancel_button = new brls::Button();
-    cancel_button->setHeight(52);
-    cancel_button->setStyle(&brls::BUTTONSTYLE_BORDERED);
-    cancel_button->setCornerRadius(18);
-    cancel_button->setHighlightCornerRadius(20);
-    cancel_button->setText(brls::getStr("lunarnx/stream/quality_cancel"));
-    cancel_button->registerClickAction([this](brls::View*) -> bool {
+    auto* exit_button = new brls::Button();
+    exit_button->setHeight(54);
+    exit_button->setStyle(&brls::BUTTONSTYLE_DEFAULT);
+    exit_button->setCornerRadius(20);
+    exit_button->setHighlightCornerRadius(22);
+    exit_button->setBorderThickness(1);
+    exit_button->setBorderColor(p.error);
+    exit_button->setTextColor(p.error);
+    exit_button->setText(brls::getStr("lunarnx/stream/quality_exit"));
+    exit_button->setMarginLeft(12);
+    exit_button->setGrow(1.0f);
+    exit_button->registerClickAction([this](brls::View*) -> bool {
         setQualityMenuVisible(false);
+        handleExitShortcut();
         return true;
     });
-    cancel_button->setMarginTop(6);
-    quality_menu_->addView(cancel_button);
+    action_row->addView(exit_button);
+    quality_menu_->addView(action_row);
 
     auto* quality_close_hint = new brls::Label();
     quality_close_hint->setText(brls::getStr("lunarnx/stream/quality_close_hint"));
     quality_close_hint->setFontSize(12);
     quality_close_hint->setTextColor(p.text_muted);
-    quality_close_hint->setHeight(36);
-    quality_close_hint->setHorizontalAlign(brls::HorizontalAlign::CENTER);
+    quality_close_hint->setHeight(32);
+    quality_close_hint->setMarginTop(8);
+    quality_close_hint->setHorizontalAlign(brls::HorizontalAlign::RIGHT);
     quality_menu_->addView(quality_close_hint);
     root->addView(quality_menu_);
 
@@ -694,7 +733,7 @@ brls::View* StreamView::createContentView() {
     auto* confirm_text = new brls::Label();
     confirm_text_ = confirm_text;
     confirm_text->setText(brls::getStr("lunarnx/stream/stop_confirm",
-        input::formatHidButtonMask(input::currentExitChord())));
+        input::formatExitChord(input::currentExitChord())));
     confirm_text->setFontSize(18);
     confirm_text->setTextColor(nvgRGBA(255, 255, 255, 255));
     confirm_text->setHorizontalAlign(brls::HorizontalAlign::CENTER);
@@ -773,7 +812,7 @@ void StreamView::handleExitShortcut() {
         if (confirm_text_) {
             confirm_text_->setText(brls::getStr(
                 "lunarnx/stream/stop_confirm",
-                input::formatHidButtonMask(input::currentExitChord())));
+                input::formatExitChord(input::currentExitChord())));
         }
         if (confirm_hint_) {
             confirm_hint_->setText(brls::getStr("lunarnx/stream/stop_cancel_hint"));
@@ -1156,7 +1195,7 @@ void StreamView::onResume() {
         controls_hint_shown_ = true;
         brls::Application::notify(brls::getStr(
             "lunarnx/stream/controls_hint",
-            input::formatHidButtonMask(input::currentExitChord())));
+            input::formatExitChord(input::currentExitChord())));
     }
 }
 

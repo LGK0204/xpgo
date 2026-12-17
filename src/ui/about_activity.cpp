@@ -95,6 +95,8 @@ std::vector<ReleaseEntry> loadGeneratedReleases() {
 
 std::string localizedReleaseTitle(const std::string& version,
                                   const std::string& fallback) {
+    if (version == "1.0.1")
+        return brls::getStr("lunarnx/about/release_101_title");
     if (version == "1.0.0")
         return brls::getStr("lunarnx/about/release_100_title");
     if (version == "0.3.0")
@@ -108,6 +110,8 @@ std::string localizedReleaseTitle(const std::string& version,
 
 std::string localizedReleaseNotes(const std::string& version,
                                   const std::string& fallback) {
+    if (version == "1.0.1")
+        return brls::getStr("lunarnx/about/release_101_notes");
     if (version == "1.0.0")
         return brls::getStr("lunarnx/about/release_100_notes");
     if (version == "0.3.0")
