@@ -1,6 +1,7 @@
 # xpgo 文档索引
 
 - [项目说明与安装](../README.md)
+- [给 AI 助手的安装规则（Windows / Release 优先）](../AI_INSTALL.md)
 - [用 Lockpick_RCM_Pro 导出 prod.keys](LOCKPICK_RCM.zh-CN.md)
 - [给 xpgo 生成主界面图标（NSP forwarder）](NSP_FORWARDER.zh-CN.md)
 - [构建与验证记录](BUILDING.zh-CN.md)

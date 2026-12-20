@@ -32,10 +32,10 @@
 5. 填写：
    - App Title：`xpgo`
    - Publisher：`xpgo`
-   - Version：`1.0.0`
+   - Version：`1.0.1`
    - NRO Path：`/switch/xpgo/xpgo.nro`（确保和实际文件路径完全一致）
    - Title ID：使用工具生成的随机值，不要和已安装游戏重复
-   - Icon：如果工具允许替换，可选 `dist/xpgo-icon-512.png`
+   - Icon：如果工具允许替换，可选仓库里的 `branding/xpgo-icon-512.png`
 6. 点击生成。工具可以生成 NSP 并安装；如果它只保存文件，就用 DBI 安装生成的
    NSP。
 7. 回到主界面。如果没有马上出现图标，重启一次 Switch 或进入一次 hbmenu 再返回。
@@ -57,9 +57,9 @@
 2. 选择 `xpgo.nro`（或先只填 NRO 路径），并填写：
    - App Title：`xpgo`
    - Publisher：`xpgo`
-   - Version：`1.0.0`
+   - Version：`1.0.1`
    - NRO Path：`/switch/xpgo/xpgo.nro`
-   - Icon：`xpgo-icon-512.png`（可用我们交付包里的图标）
+   - Icon：`branding/xpgo-icon-512.png`（仓库内图标文件）
    - Title ID：随机，避免和已有游戏冲突
 3. 在 `Prod Keys` 处选择你自己的 `prod.keys`。这个文件由你的浏览器读取；该工具
    的代码是开源的。若你希望密钥完全不出 Switch，使用路线 A。

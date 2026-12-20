@@ -1,10 +1,28 @@
 # AGENTS.md
 
+## Installation Requests (read first)
+
+- If the user asks to **install or update xpgo on a Switch**, do not build from
+  source. Download the prebuilt `xpgo.nro` from the latest GitHub Release
+  (<https://github.com/LGK0204/xpgo/releases/latest>), verify its SHA-256, and copy
+  it to `/switch/xpgo/xpgo.nro` on the SD card. Follow
+  [`AI_INSTALL.md`](AI_INSTALL.md).
+- Do not install devkitPro, CMake, Docker, or pkg-config on Windows just to install
+  xpgo. Windows native Switch builds are unsupported. If the user explicitly
+  requests a rebuild, use Docker Desktop with `devkitpro/devkita64:20251117` or
+  WSL2 Linux.
+- Never create a `pkg-config` wrapper, shim, alias, batch file, or script, and
+  never point `PKG_CONFIG` or `XPGO_HOST_PKG_CONFIG` at one. The chiaki helper must
+  resolve the real host pkg-config; see `tests/pkg_config_wrapper_test.py`.
+- Never read, print, upload, or commit `prod.keys`, PSN/Xbox tokens, or account
+  identifiers during installation.
+
 ## Project Context
 
-LunarNX is a Nintendo Switch homebrew Xbox Remote Play client. The codebase is
-early-stage and prioritizes getting a reliable end-to-end stream running on real
-Switch hardware over reducing implementation complexity.
+xpgo is a Nintendo Switch homebrew Xbox/PlayStation Remote Play client based on
+LunarNX. The codebase is early-stage and prioritizes getting a reliable
+end-to-end stream running on real Switch hardware over reducing implementation
+complexity.
 
 Key areas:
 
@@ -21,7 +39,11 @@ Key areas:
 ## Hard Constraints
 
 - Do not build Switch-targeted libraries on macOS. Use Docker/devkitA64 for all
-  Switch libraries and Switch NRO builds.
+  Switch libraries and Switch NRO builds. Windows native Switch builds are also
+  unsupported; use Docker Desktop or WSL2 when Windows is the host.
+- Never reintroduce self-referential pkg-config resolution. The chiaki helper is
+  installed as `xpgo-pkg-config` and receives the real host path through
+  `XPGO_HOST_PKG_CONFIG`; keep `tests/pkg_config_wrapper_test.py` passing.
 - Prefer `devkitpro/devkita64:20251117` for current Switch builds unless the
   user asks for a different image.
 - Keep dependency usage aligned with Moonlight-Switch or wiliwili when this repo
@@ -56,6 +78,7 @@ Key areas:
 
 ## Build Commands
 
+These commands are for development or rebuilding, not for end-user installation.
 Switch builds must use Docker:
 
 ```sh
@@ -105,11 +128,11 @@ For simulator testing, prefer Ryubing Canary 1.3.333 and follow
 they can grow extremely large. Use the app log instead:
 
 ```sh
-$HOME/work/self/ryujinx-data/sdcard/switch/LunarNX/lunarnx.log
+$HOME/work/self/ryujinx-data/sdcard/switch/xpgo/xpgo.log
 ```
 
 For an interactive cloud-stream test where the user will click inside the
-emulated LunarNX window, launch the Canary app through macOS LaunchServices.
+emulated xpgo window, launch the Canary app through macOS LaunchServices.
 Keep `--no-gui`: it skips the Ryubing manager while still showing the emulated
 game window. Direct `nohup` launches from an agent tool shell may exit when that
 shell finishes.
@@ -123,7 +146,7 @@ open -na /tmp/ryubing-canary-1.3.333/Ryujinx.app --args \
   --ignore-missing-services \
   --use-hypervisor false \
   --enable-internet-connection \
-  "$HOME/work/self/LunarNX/build/switch/LunarNX.nro"
+  "$HOME/work/self/xpgo/build/switch/xpgo.nro"
 ```
 
 Do not run the Canary executable with `--version` to probe it: this build may
@@ -138,7 +161,7 @@ python3 tools/mock_xbox/mock_xbox_server.py \
   --http-port 8080
 ```
 
-Then run `build/switch/LunarNX.nro` in Ryubing with guest internet enabled.
+Then run `build/switch/xpgo.nro` in Ryubing with guest internet enabled.
 
 ## Simulator And Hardware Expectations
 

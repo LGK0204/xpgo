@@ -9,6 +9,12 @@ PlayStation 串流内核，移除了界面里的 Xbox 云游戏入口，并重�
 
 当前交付版本：**1.0.1**。
 
+> **给 AI 助手 / 安装用户**：不要为了安装从源码编译。请从
+> [GitHub Release](https://github.com/LGK0204/xpgo/releases/latest) 下载
+> `xpgo.nro` 和 `SHA256SUMS`；Windows 上不要运行 `make`/`cmake`/`pkg-config`，
+> 也不要创建 `pkg-config` 包装脚本。完整步骤见 [AI_INSTALL.md](AI_INSTALL.md)。
+> **For AI agents:** install from the prebuilt release NRO; do not build on Windows. See [AI_INSTALL.md](AI_INSTALL.md).
+
 ## 实机验证
 
 - 已在 **Nintendo Switch OLED**（Atmosphère 1.11.2、固件 22.5.0）上完成主要功能验证。
@@ -32,23 +38,36 @@ PlayStation 串流内核，移除了界面里的 Xbox 云游戏入口，并重�
 
 ## 文件
 
-- `dist/xpgo.nro`：可直接放到 Switch SD 卡运行的自制程序。
-- `dist/xpgo-icon-512.png`：生成桌面图标 NSP 时使用的图标（可替换 NRO 自带图标）。
+- GitHub Release 的 `xpgo.nro`：可直接放到 Switch SD 卡运行的自制程序。
+- GitHub Release 的 `SHA256SUMS`：下载校验文件。
+- `branding/xpgo-icon-512.png` / `branding/xpgo-icon-256.jpg`：可选桌面图标资源。
 - `docs/LOCKPICK_RCM.zh-CN.md`：用 Lockpick_RCM_Pro 导出 PROD 密钥的教程。
 - `docs/NSP_FORWARDER.zh-CN.md`：在 Switch 本地生成 NSP 桌面图标的两种方法。
-- `docs/BUILDING.zh-CN.md`：从源码复现 NRO 的构建说明与验证记录。
+- `docs/BUILDING.zh-CN.md`：从源码复现 NRO 的构建说明与验证记录（仅开发者）。
 - `branding/`：图标源文件、生成脚本与 Inter 字体许可。
+
+> 仓库出于体积和密钥管理原因不提交 `dist/` 或 `build/`；克隆源码不会自带 NRO。
+> 普通安装请直接使用 GitHub Release 的资产。本地源码构建产物位于
+> `build/switch/xpgo.nro` 和 `dist/xpgo.nro`。
 
 ## 安装与运行
 
-1. 在 SD 卡创建目录 `sdmc:/switch/xpgo/`，把 `dist/xpgo.nro` 放入其中，路径应为
+普通安装只需要下载 NRO。**不要**为了安装在 Windows 上克隆仓库、安装 devkitPro
+或运行 `make`/`cmake`/`pkg-config`；也不要创建 `pkg-config` 包装脚本。完整的
+AI 助手安装约束和自动校验命令见 [AI_INSTALL.md](AI_INSTALL.md)。
+
+1. 从 [GitHub Release](https://github.com/LGK0204/xpgo/releases/latest) 下载
+   `xpgo.nro` 和 `SHA256SUMS`，并校验 SHA-256：
+   - Windows：`Get-FileHash .\xpgo.nro -Algorithm SHA256`
+   - macOS / Linux：`shasum -a 256 xpgo.nro`
+2. 在 SD 卡创建目录 `sdmc:/switch/xpgo/`，把 `xpgo.nro` 放入其中，路径应为
    `sdmc:/switch/xpgo/xpgo.nro`。
-2. **从 Homebrew Menu 以完整内存模式启动**：在 Switch 主界面按住 `R` 选择一个已安装
+3. **从 Homebrew Menu 以完整内存模式启动**：在 Switch 主界面按住 `R` 选择一个已安装
    游戏进入 hbmenu（title override），然后选择 `xpgo`。也可以从更新过的 Homebrew
    Menu NSP 启动 hbmenu。
-3. 不要直接从「相册」启动：相册是 applet 模式，内存不足，xpgo 会显示完整内存模式
+4. 不要直接从「相册」启动：相册是 applet 模式，内存不足，xpgo 会显示完整内存模式
    提示页。
-4. 如果想在主界面生成 **xpgo 专属图标**，请按
+5. 如果想在主界面生成 **xpgo 专属图标**，请按
    [`docs/NSP_FORWARDER.zh-CN.md`](docs/NSP_FORWARDER.zh-CN.md) 操作。生成 NSP
    需要你自己的 `prod.keys`；本交付不包含 NSP 成品，也不包含任何密钥。
 
@@ -147,4 +166,5 @@ xpgo 是 LunarNX 的修改版本。LunarNX 原始代码采用 MIT 许可，PlayS
 ## 文档索引与构建
 
 - 文档索引：[`docs/README.zh-CN.md`](docs/README.zh-CN.md)
-- 从源码构建：[`docs/BUILDING.zh-CN.md`](docs/BUILDING.zh-CN.md)
+- 给 AI 助手的安装规则：[`AI_INSTALL.md`](AI_INSTALL.md)
+- 从源码构建（仅开发者）：[`docs/BUILDING.zh-CN.md`](docs/BUILDING.zh-CN.md)

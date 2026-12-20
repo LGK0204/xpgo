@@ -1,11 +1,14 @@
-# LunarNX Development Guide
+# xpgo Development Guide
 
 This document contains build, validation, architecture, and simulator information for contributors. The project README is intentionally focused on installation and use.
+
+If you only want to install xpgo on a Switch, do not follow this document. Download the prebuilt `xpgo.nro` from GitHub Releases and follow [AI_INSTALL.md](../AI_INSTALL.md); installation never requires a compiler or pkg-config.
 
 ## Development Priorities
 
 - Real Nintendo Switch hardware is the compatibility target; simulator results are supporting evidence only.
-- Build Switch-targeted code and dependencies inside the pinned devkitA64 Docker image, not with macOS system toolchains.
+- Build Switch-targeted code and dependencies inside the pinned devkitA64 Docker image, not with macOS or Windows-native system toolchains. Windows native Switch builds are unsupported; use Docker Desktop or WSL2.
+- Never create a `pkg-config` wrapper or shim. The chiaki helper uses `XPGO_HOST_PKG_CONFIG` to resolve the real host tool.
 - Keep the active WebRTC provider on the tracked legacy libpeer path unless a change explicitly targets another provider.
 - Keep startup light and keep the Switch NRO BSS below 32 MiB.
 - Never commit tokens, authentication files, logs, simulator data, or generated build artifacts.
@@ -14,14 +17,14 @@ This document contains build, validation, architecture, and simulator informatio
 
 - Git
 - Docker
-- macOS or Linux as the host operating system
+- macOS or Linux as the host operating system (Windows only through Docker Desktop or WSL2; native Windows Switch builds are unsupported)
 - The `devkitpro/devkita64:20251117` Docker image
 
 ## Prepare Dependencies
 
 ```sh
-git clone https://github.com/thinkzhou/LunarNX.git
-cd LunarNX
+git clone https://github.com/LGK0204/xpgo.git
+cd xpgo
 ./scripts/setup_dependencies.sh
 ```
 
@@ -50,7 +53,7 @@ docker run --rm --platform linux/amd64 -v "$PWD:/work" -w /work \
   '
 ```
 
-The resulting application is written to `build/switch/LunarNX.nro`.
+The resulting application is written to `build/switch/xpgo.nro`.
 
 The combined Xbox/PlayStation build must use `CURL_PROVIDER=moonlight`. That provider supplies the curl 8.x WebSocket support required by PSN signaling; the devkitPro/wiliwili curl 7.69 path cannot open the required `wss://` connection. The default release build uses `IPV6=0`. Pass `IPV6=1` when testing native IPv6 paths. This does not add TURN relay support.
 

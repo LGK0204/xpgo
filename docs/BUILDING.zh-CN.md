@@ -1,14 +1,23 @@
 # 构建与验证记录
 
+> **只安装 xpgo？本文不是安装指南。** 普通用户和 AI 助手请直接下载
+> [GitHub Release](https://github.com/LGK0204/xpgo/releases/latest) 的 `xpgo.nro`，
+> 或阅读 [AI_INSTALL.md](../AI_INSTALL.md)。Windows 原生 Switch 构建不受支持；不要
+> 为了安装创建 `pkg-config` 包装脚本。
+
 ## 交付物
+
+GitHub Release 提供预编译 `xpgo.nro`（当前版本 `1.0.1`）和校验文件。下文记录用于
+生成该发布资产的本地构建与验证方法，**不是普通安装步骤**。
 
 本次交付的 NRO 是在 macOS arm64 上使用本地 devkitPro / devkitA64 交叉编译的
 `build/switch/xpgo.nro`，构建时的 `version.txt` 为 `1.0.1`。这是一个基于
 LunarNX 0.3.3 的修改版本。
 
-> 说明：本次环境没有 Docker / sudo，因此没有走仓库原本的 Docker 容器构建；使用的是
-> 仓库自带的原生 devkitPro 构建脚本和本地提取的 devkitPro 包。CI 仍可使用
-> `scripts/build_switch_in_container.sh` 的标准路径。
+> 说明：本机没有 Docker / sudo，因此本次使用的是仓库自带的原生 devkitPro 构建脚本
+> 和本地提取的 devkitPro 包。这只是这次 macOS 构建的环境记录；不要把同样的原生
+> 构建方法套到 Windows 上。Windows 开发者请使用 Docker Desktop 或 WSL2。CI 仍可
+> 使用 `scripts/build_switch_in_container.sh` 的标准路径。
 
 ## 工具链
 
@@ -19,7 +28,9 @@ LunarNX 0.3.3 的修改版本。
 - switch-tools 1.13.1
 - deko3d 0.5.0
 - switch-ffmpeg 7.1-5（提供 FFmpeg / libswscale）
-- CMake、pkg-config 使用本地 host 工具
+- CMake、pkg-config 使用构建环境中的 host 工具；chiaki 构建辅助脚本以
+  `xpgo-pkg-config` 安装，并通过 `XPGO_HOST_PKG_CONFIG` 指向真实 host pkg-config。
+  不要把它改回名为 `pkg-config` 的自我调用包装脚本
 - Borealis `240223f3`
 - libpeer `9319aa4`
 - chiaki-ng fork `1597a48`
@@ -29,6 +40,9 @@ LunarNX 0.3.3 的修改版本。
 对应源码提供要求）。
 
 ## 从干净源码复现
+
+本节面向开发者；普通安装请使用 Release。Windows 不支持原生 devkitPro 构建，
+请使用 Docker Desktop 或 WSL2，并且不要创建 `pkg-config` 包装脚本。
 
 1. 安装 devkitPro 的 Switch 工具链：devkitA64、libnx、switch-tools、deko3d、
    switch-cmake、switch-pkg-config，以及 `switch-ffmpeg` 7.1-5 和所需的 portlibs。
@@ -68,6 +82,19 @@ make -f Makefile.switch -j"$BUILD_JOBS" \
   IPV6=0 CURL_PROVIDER=moonlight CURL_VERIFY=0 CURL_VERBOSE=0 CURL_TIMEOUT_MS=30000
 ```
 
+## Windows 与 AI 助手
+
+- **只安装**：直接使用 Release NRO，不要执行本文的构建步骤。按
+  [AI_INSTALL.md](../AI_INSTALL.md) 下载、校验并复制到 `/switch/xpgo/xpgo.nro`。
+- **只开发**：Windows 使用 Docker Desktop（`devkitpro/devkita64:20251117`）或
+  WSL2 Linux。不要使用 Windows CMD/PowerShell 直接运行 Switch Makefile，也不要把
+  devkitPro 装到系统 PATH 后自建构建工具。
+- **禁止包装脚本**：不要在 PATH 中创建名为 `pkg-config` 的脚本、批处理或别名。
+  本仓库的 chiaki helper 已修复自我递归；如果您的环境仍有自我调用的包装器，请把它
+  从 PATH 删除，而不是再造一个包装器。递归时常见表现是 CPU 长时间接近 100%。
+- 无法访问 SD 卡或 DBI MTP 时，完成下载和校验后停止，把本地文件路径交给用户；
+  不要退回源码构建。
+
 ## 本次验证
 
 已通过：
@@ -83,7 +110,8 @@ make -f Makefile.switch -j"$BUILD_JOBS" \
   `stream_presentation_lock_test.py`、`ui_lifecycle_shutdown_test.py`、
   `auth_startup_laziness_test.py`、`i18n_structure_test.py`、
   `stream_controls_quality_test.py`、`ps_page_flow_test.py`、
-  `ps_launch_flow_test.py`、`stream_exit_navigation_test.py`。
+  `ps_launch_flow_test.py`、`stream_exit_navigation_test.py`、
+  `pkg_config_wrapper_test.py`、`ai_install_docs_test.py`。
 - 版本与更新资源：`version.txt` 为 `1.0.1`，`CHANGELOG.md` 与生成的
   `changelog.json` 中最新版本均为 `1.0.1`。
 

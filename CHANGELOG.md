@@ -18,6 +18,12 @@ xpgo 1.0.1 is a Switch OLED feedback release with reliability fixes, a configura
 * **stream:** show the exit shortcut at the bottom-right of the Xbox/PlayStation stream menu
 * **stream:** make the quality-panel exit action open a two-button confirmation dialog instead of waiting for the exit chord again
 * **ui:** show the compiled version and revision on the home page, and add an exit action to the quality panel
+* **build:** prevent the chiaki Switch pkg-config helper from resolving to itself and spinning in a recursive loop
+
+### Documentation
+
+* **docs:** add a release-first Windows and AI-agent installation guide
+* **docs:** state that installing xpgo uses the prebuilt `xpgo.nro` and never requires devkitPro, CMake, pkg-config, or a source build
 
 ## 1.0.0 (2026-12-16)
 

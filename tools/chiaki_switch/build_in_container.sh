@@ -25,6 +25,19 @@ export PATH="$DEVKITPRO/devkitA64/bin:$DEVKITPRO/tools/bin:$PATH"
 export PKG_CONFIG_PATH="$project_root/tools/pkgconfig"
 export LUNARNX_CHIAKI_PBGEN="$project_root/tools/chiaki_switch/pbgen"
 
+# Resolve the real pkg-config before the helper directory is prepended to
+# PATH. The helper is deliberately not named "pkg-config" and receives the
+# resolved host path through XPGO_HOST_PKG_CONFIG so it can never recurse.
+host_pkg_config="${PKG_CONFIG:-}"
+if [[ -z "$host_pkg_config" ]]; then
+    host_pkg_config="$(command -v pkg-config || true)"
+fi
+if [[ -z "$host_pkg_config" ]]; then
+    echo "pkg-config is required to build chiaki-ng" >&2
+    exit 2
+fi
+export XPGO_HOST_PKG_CONFIG="$host_pkg_config"
+
 case "$chiaki_recv_opt" in
     0|1) ;;
     *) echo "CHIAKI_RECV_OPT must be 0 or 1" >&2; exit 2 ;;
@@ -74,13 +87,13 @@ do
 done
 
 cp "$project_root/tools/chiaki_switch/protoc_from_pbgen.sh" "$tools_dir/protoc"
-cp "$project_root/tools/chiaki_switch/pkg-config-wrapper.sh" "$tools_dir/pkg-config"
-chmod +x "$tools_dir/protoc" "$tools_dir/pkg-config"
+cp "$project_root/tools/chiaki_switch/pkg-config-wrapper.sh" "$tools_dir/xpgo-pkg-config"
+chmod +x "$tools_dir/protoc" "$tools_dir/xpgo-pkg-config"
 export PATH="$tools_dir:$PATH"
 
 cmake -S "$src" -B "$build" \
     -DCMAKE_TOOLCHAIN_FILE="$src/cmake/switch.cmake" \
-    -DPKG_CONFIG_EXECUTABLE="$tools_dir/pkg-config" \
+    -DPKG_CONFIG_EXECUTABLE="$tools_dir/xpgo-pkg-config" \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_C_FLAGS="-I$project_root/lib/switch/include -include $project_root/lib/switch/include/curl/curl.h -DLUNARNX_CHIAKI_RECV_OPT=$chiaki_recv_opt -DLUNARNX_CHIAKI_TRANSPORT_DIAG=$chiaki_transport_diag" \
     -DNSWITCH=TRUE \

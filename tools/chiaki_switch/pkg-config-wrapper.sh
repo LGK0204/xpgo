@@ -1,7 +1,15 @@
 #!/bin/sh
 set -eu
 
-host_pkg_config="${PKG_CONFIG:-pkg-config}"
+# Resolve the real pkg-config without ever selecting this wrapper again.
+self_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+self_path="$self_dir/$(basename -- "$0")"
+host_pkg_config="${XPGO_HOST_PKG_CONFIG:-${PKG_CONFIG:-pkg-config}}"
+host_pkg_config="$(command -v "$host_pkg_config" 2>/dev/null || true)"
+if [ -z "$host_pkg_config" ] || [ "$host_pkg_config" = "$self_path" ]; then
+    echo "pkg-config wrapper would recurse into itself; set XPGO_HOST_PKG_CONFIG to the real host pkg-config" >&2
+    exit 127
+fi
 
 case "$*" in
     *libcurl*)

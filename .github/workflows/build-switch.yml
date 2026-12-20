@@ -37,6 +37,11 @@ jobs:
       - name: Check presentation shutdown lock ordering
         run: python3 tests/stream_presentation_lock_test.py
 
+      - name: Guard pkg-config helper recursion and installation docs
+        run: |
+          python3 tests/pkg_config_wrapper_test.py
+          python3 tests/ai_install_docs_test.py
+
       - name: Prepare legacy libpeer source
         run: ./scripts/setup_dependencies.sh
 
